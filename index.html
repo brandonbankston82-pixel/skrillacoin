@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>skrillacoin.x — SkrillaCoin dashboard</title>
+<meta name="description" content="SkrillaCoin.x desk by BeazyB: live top coins, meme coins, crypto news, DCA calculator, rug scan, SCRUB, Fight Music $FM, and the I told you so callout tool. One dashboard.">
+<link rel="canonical" href="https://ud.me/skrillacoin.x">
+<meta property="og:url" content="https://ud.me/skrillacoin.x">
+<meta property="og:title" content="skrillacoin.x">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' fill='%23d6d4cc' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,450;6..72,560;6..72,650&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#desk">skrillacoin<span>.x</span></a>
+    <nav class="nav" id="nav" aria-label="Dashboard sections">
+      <a href="#desk">Desk</a>
+      <a href="#markets">Top 10</a>
+      <a href="#memes">Memes</a>
+      <a href="#news">News</a>
+      <a href="#dca">DCA</a>
+      <a href="#scan">Scan</a>
+      <a href="#scrub">Scrub</a>
+      <a href="#fight">Fight Music</a>
+      <a href="#ityso">I told you so</a>
+      <a href="#links">Links</a>
+    </nav>
+    <a class="share" href="https://ud.me/skrillacoin.x" target="_blank" rel="noopener">ud.me/skrillacoin.x</a>
+  </div>
+</header>
+
+<main>
+<!-- DESK -->
+<section class="view" id="view-desk" data-view="desk">
+  <div class="hero">
+    <p class="kicker">BeazyB's Web3 desk · one dashboard</p>
+    <h1>skrillacoin<span class="dim">.x</span></h1>
+    <p class="lede">Brandon Bankston · BeazyB · <a href="https://x.com/BBanksTonz" target="_blank" rel="noopener">@BBanksTonz</a> · Michigan · HVAC ALWAYS · $BARS DAY1</p>
+    <p class="lede muted">Everything in one place: the SkrillaCoin desk, Fight Music $FM, and the I told you so callout tool. Live public data only. Nothing here is financial advice. DYOR.</p>
+    <div class="chips" id="ticker" aria-live="polite"><span class="muted small">Loading ticker…</span></div>
+  </div>
+
+  <div class="tiles">
+    <a class="tile" href="#markets"><b>Top 10 coins</b><span>Live prices, click a row for chart and stats</span></a>
+    <a class="tile" href="#memes"><b>Top 10 meme coins</b><span>$BARS pinned at the top</span></a>
+    <a class="tile" href="#news"><b>Crypto news</b><span>Cointelegraph, Decrypt, Bitcoin Magazine</span></a>
+    <a class="tile" href="#dca"><b>DCA calculator</b><span>Plan buys, average cost, scenario</span></a>
+    <a class="tile" href="#scan"><b>Rug scan</b><span>Proof-only facts from RugCheck, DexScreener, on-chain</span></a>
+    <a class="tile" href="#scrub"><b>SCRUB</b><span>pump.fun creator tape</span></a>
+    <a class="tile red" href="#fight"><b>Fight Music $FM</b><span>Never surrender. Live Fight Board</span></a>
+    <a class="tile green" href="#ityso"><b>I told you so</b><span>Paste a CA, get a ready-to-post callout</span></a>
+    <a class="tile" href="#links"><b>Links</b><span>Domain, wallet, $BARS mint, invite code</span></a>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panelhead"><h2>Live top coins</h2><a href="#markets">See all</a></div>
+      <div id="deskTop" class="muted small">Loading…</div>
+    </div>
+    <div class="panel">
+      <div class="panelhead"><h2>Meme coins</h2><a href="#memes">See all</a></div>
+      <div id="deskMemes" class="muted small">Loading…</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead"><h2>Work a contract across the dashboard</h2></div>
+    <p class="muted small">Paste a mint once. Open it in the rug scan, SCRUB, or the I told you so callout tool without leaving this site.</p>
+    <form class="row" id="quickForm">
+      <input id="quickCA" type="text" placeholder="Contract address or pump.fun / DexScreener link" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit">Scan</button>
+      <button type="button" class="alt" data-quick="scrub">Scrub</button>
+      <button type="button" class="alt" data-quick="ityso">Callout</button>
+    </form>
+    <div class="quicklinks">
+      <button type="button" class="alt smallbtn" data-fill="2AG4HMFdBYEHoofZCR1anuiPoSVNWwWGQbTRL6WWpump">$BARS</button>
+      <button type="button" class="alt smallbtn" data-fill="5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">$FM Fight Music</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panelhead"><h2>Headlines</h2><a href="#news">All news</a></div>
+    <div id="deskNews" class="muted small">Loading…</div>
+  </div>
+</section>
+
+<!-- MARKETS -->
+<section class="view" id="view-markets" data-view="markets" hidden>
+  <p class="kicker">Markets</p>
+  <h1 class="h">Live top 10 coins</h1>
+  <p class="muted" id="marketsStatus">Loading…</p>
+  <div class="tablewrap"><table class="tbl" id="marketsTable"></table></div>
+  <div class="panel" id="coinDetail" hidden></div>
+  <p class="fine">Source: CoinGecko public API, fallback CoinPaprika. Refreshes about every 45 seconds. Prices can be delayed. NFA / DYOR.</p>
+</section>
+
+<!-- MEMES -->
+<section class="view" id="view-memes" data-view="memes" hidden>
+  <p class="kicker">Memes</p>
+  <h1 class="h">Live top 10 meme coins</h1>
+  <p class="muted">$BARS is pinned at the top as the day-one ticker. Its numbers come from DexScreener.</p>
+  <p class="muted" id="memesStatus">Loading…</p>
+  <div class="tablewrap"><table class="tbl" id="memesTable"></table></div>
+  <div class="panel" id="memeDetail" hidden></div>
+  <p class="fine">Sources: CoinGecko meme-token category and DexScreener for $BARS. NFA / DYOR.</p>
+</section>
+
+<!-- NEWS -->
+<section class="view" id="view-news" data-view="news" hidden>
+  <p class="kicker">News</p>
+  <h1 class="h">Crypto news</h1>
+  <p class="muted" id="newsStatus">Loading headlines…</p>
+  <div id="newsList" class="newslist"></div>
+  <p class="fine">Headlines link out to the publisher. SkrillaCoin does not write or endorse them.</p>
+</section>
+
+<!-- DCA -->
+<section class="view" id="view-dca" data-view="dca" hidden>
+  <p class="kicker">Utility</p>
+  <h1 class="h">DCA calculator</h1>
+  <p class="muted">Set buy size, cadence, and number of buys. The drift % is a scenario you type, not a forecast.</p>
+  <form class="panel formgrid" id="dcaForm">
+    <label>Buy size (USD)<input id="dcaAmount" type="number" min="0" step="any" value="50"></label>
+    <label>Cadence<select id="dcaCadence"><option value="daily">Daily</option><option value="weekly" selected>Weekly</option><option value="monthly">Monthly</option></select></label>
+    <label>Number of buys<input id="dcaPeriods" type="number" min="1" max="520" step="1" value="12"></label>
+    <label>Start price (USD, optional)<input id="dcaPrice" type="number" min="0" step="any" placeholder="Leave blank for totals only"></label>
+    <label>Scenario drift per buy (%)<input id="dcaDrift" type="number" step="any" value="0"></label>
+    <label>Pull live price<select id="dcaLive"><option value="">Choose a coin…</option></select></label>
+  </form>
+  <div class="metrics" id="dcaOut"></div>
+  <div class="panel" id="dcaChartWrap"><canvas id="dcaChart" height="220" aria-label="DCA scenario chart"></canvas></div>
+  <div class="tablewrap"><table class="tbl" id="dcaTable"></table></div>
+  <p class="fine">Math only. Not financial advice. DYOR.</p>
+</section>
+
+<!-- SCAN -->
+<section class="view" id="view-scan" data-view="scan" hidden>
+  <p class="kicker">Proof only</p>
+  <h1 class="h">Meme rug scan</h1>
+  <p class="muted">Paste a Solana mint, an EVM contract, or a Pump.fun / DexScreener / Solscan link. Every line is a cited fact from RugCheck, DexScreener, or the Solana chain. Missing data never counts as safety, and the scan never says a coin is safe to buy.</p>
+  <form class="row" id="scanForm">
+    <input id="scanInput" type="text" placeholder="Mint, 0x contract, or link" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit">Scan</button>
+  </form>
+  <div class="quicklinks">
+    <button type="button" class="alt smallbtn" data-scan="2AG4HMFdBYEHoofZCR1anuiPoSVNWwWGQbTRL6WWpump">$BARS</button>
+    <button type="button" class="alt smallbtn" data-scan="5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">$FM</button>
+    <button type="button" class="alt smallbtn" data-scan="2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo">PYUSD</button>
+    <button type="button" class="alt smallbtn" data-scan="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+  </div>
+  <p class="muted" id="scanStatus"></p>
+  <div id="scanOut"></div>
+</section>
+
+<!-- SCRUB -->
+<section class="view" id="view-scrub" data-view="scrub" hidden>
+  <p class="kicker">SCRUB · pump.fun</p>
+  <h1 class="h">See the call. Catch the clip.</h1>
+  <p class="muted">Wallet forensics for pump.fun, folded into the skrillacoin.x desk. Paste a pump.fun mint, a creator wallet, or a coin/profile link. Flags are heuristics from public tape, not a verdict, not a buy signal. On-chain mint authorities live under <a href="#scan">Scan</a>.</p>
+  <form class="row" id="scrubForm">
+    <input id="scrubInput" type="text" placeholder="pump.fun mint, wallet, or link" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit">Scrub</button>
+  </form>
+  <div class="quicklinks">
+    <button type="button" class="alt smallbtn" data-scrub="2AG4HMFdBYEHoofZCR1anuiPoSVNWwWGQbTRL6WWpump">$BARS</button>
+    <button type="button" class="alt smallbtn" data-scrub="5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">$FM</button>
+  </div>
+  <p class="muted" id="scrubStatus"></p>
+  <div id="scrubOut"></div>
+  <div class="panel">
+    <h2>How the number is built</h2>
+    <p class="muted small">Starts at 12. Only flags add. Clear and unknown add nothing. Cap 100. Bands: Low, Elevated (36+), High (58+), Severe (78+). A behavioral read of the public tape, not a courtroom and not a verdict.</p>
+    <ul class="small muted">
+      <li>Serial launcher (+16): 6 or more coins, zero graduated.</li>
+      <li>Dead-coin graveyard (+16): 3 or more coins, 70% or more stalled under $8k.</li>
+      <li>Rapid-fire mints (+14): 3 or more coins in a single day.</li>
+      <li>Creator still holding / sold: shown from RugCheck's creator balance when reported.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <div class="panelhead"><h2>Newest tokens on RugCheck</h2><span class="muted small" id="newStatus"></span></div>
+    <div id="newTokens" class="muted small">Loading…</div>
+  </div>
+  <p class="fine">Not financial advice. DYOR.</p>
+</section>
+
+<!-- FIGHT MUSIC -->
+<section class="view embed" id="view-fight" data-view="fight" hidden>
+  <div class="embedbar">
+    <div><b>Fight Music $FM</b> <span class="mono">5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump</span></div>
+    <div class="embedacts">
+      <button type="button" class="alt smallbtn" data-copy="5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">Copy CA</button>
+      <a class="alt smallbtn" href="#scan?ca=5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">Rug scan</a>
+      <a class="alt smallbtn" href="#scrub?ca=5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">Scrub</a>
+      <a class="alt smallbtn" href="#ityso?ca=5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">Callout</a>
+      <a class="smallbtn buy" href="https://pump.fun/c/eefa0e1b-d106-483d-a779-19f14fc1e3ab/BeazyB43" target="_blank" rel="noopener">Get $FM</a>
+    </div>
+  </div>
+  <iframe id="fightFrame" title="Fight Music $FM" data-src="fight-music/index.html" loading="lazy"></iframe>
+</section>
+
+<!-- I TOLD YOU SO -->
+<section class="view embed" id="view-ityso" data-view="ityso" hidden>
+  <div class="embedbar">
+    <div><b>I told you so</b> <span class="muted small">Paste any contract or token address for a deeper dive and a ready-to-post callout.</span></div>
+    <div class="embedacts">
+      <a class="alt smallbtn" href="#ityso?ca=2AG4HMFdBYEHoofZCR1anuiPoSVNWwWGQbTRL6WWpump">$BARS</a>
+      <a class="alt smallbtn" href="#ityso?ca=5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">$FM</a>
+      <a class="alt smallbtn" href="#paid">Paid package</a>
+    </div>
+  </div>
+  <div class="paidnote" id="paid">
+    <b>I Told You So paid package: coming soon.</b>
+    <span>The free callout tool is open below. The paid I Told You So package will be available right here in the SkrillaCoin dashboard. Nothing is for sale yet and no payment is taken on this site.</span>
+  </div>
+  <iframe id="itysoFrame" title="I told you so callout tool" loading="lazy"></iframe>
+</section>
+
+<!-- LINKS -->
+<section class="view" id="view-links" data-view="links" hidden>
+  <p class="kicker">Directory</p>
+  <h1 class="h">Easy links</h1>
+  <p class="muted">The Web3 name, wallet, socials, conviction ticker, and contracts posted in public.</p>
+  <div class="linklist">
+    <a href="https://x.com/BBanksTonz" target="_blank" rel="noopener"><b>X / @BBanksTonz</b><span>Public feed, calls, and day-one notes</span></a>
+    <a href="https://ud.me/skrillacoin.x" target="_blank" rel="noopener"><b>skrillacoin.x</b><span>Unstoppable Domain. Share URL locked to ud.me/skrillacoin.x</span></a>
+    <a href="https://unstoppabledomains.com/d/skrillacoin.x" target="_blank" rel="noopener"><b>Unstoppable record</b><span>Registry listing for the .x name</span></a>
+    <a href="https://solscan.io/account/BxPBGUZBMf8zuXr95V3figmESyGAjSG4ijiNXDFRzskJ" target="_blank" rel="noopener"><b>Solana wallet on Solscan</b><span>Public address posted on X</span></a>
+    <a href="https://dexscreener.com/solana/2AG4HMFdBYEHoofZCR1anuiPoSVNWwWGQbTRL6WWpump" target="_blank" rel="noopener"><b>$BARS on DexScreener</b><span>Conviction ticker from the bio</span></a>
+    <a href="https://www.ansemair.com/?ref=BBanksToNz" target="_blank" rel="noopener"><b>Ansem Air / ARES (ref)</b><span>Public referral posted on X</span></a>
+  </div>
+  <h2 class="sub">Copy these</h2>
+  <div class="copylist">
+    <button type="button" class="copychip" data-copy="https://ud.me/skrillacoin.x"><span>Share · ud.me/skrillacoin.x</span><em>Copy</em></button>
+    <button type="button" class="copychip" data-copy="skrillacoin.x"><span>Domain · skrillacoin.x</span><em>Copy</em></button>
+    <button type="button" class="copychip" data-copy="BxPBGUZBMf8zuXr95V3figmESyGAjSG4ijiNXDFRzskJ"><span>SOL · BxPBGUZBMf8zuXr95V3figmESyGAjSG4ijiNXDFRzskJ</span><em>Copy</em></button>
+    <button type="button" class="copychip" data-copy="2AG4HMFdBYEHoofZCR1anuiPoSVNWwWGQbTRL6WWpump"><span>$BARS mint · 2AG4HM…WWpump</span><em>Copy</em></button>
+    <button type="button" class="copychip" data-copy="bbankstonz"><span>Invite · bbankstonz</span><em>Copy</em></button>
+    <button type="button" class="copychip" data-copy="47TTomUftv1D6MZfy4gW45gNdMu6utXq42RBzPdUpump"><span>HUNGRYDOG · 47TTom…PdUpump</span><em>Copy</em></button>
+    <button type="button" class="copychip" data-copy="B77seMgJQrQTmDdFsHwyfHyewmRQbfTAsZCmXxMBpump"><span>Pump.fun tape · B77seM…MBpump</span><em>Copy</em></button>
+    <button type="button" class="copychip" data-copy="5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump"><span>Fight Music $FM · 5JwiWR…bhpump</span><em>Copy</em></button>
+  </div>
+  <h2 class="sub">Posted contracts</h2>
+  <p class="muted small">Contracts posted on X. Listed as public posts, not recommendations.</p>
+  <div class="quicklinks">
+    <a class="alt smallbtn" href="https://pump.fun/coin/47TTomUftv1D6MZfy4gW45gNdMu6utXq42RBzPdUpump" target="_blank" rel="noopener">HUNGRYDOG on Pump</a>
+    <a class="alt smallbtn" href="https://pump.fun/coin/B77seMgJQrQTmDdFsHwyfHyewmRQbfTAsZCmXxMBpump" target="_blank" rel="noopener">Pump.fun tape on Pump</a>
+    <a class="alt smallbtn" href="#ityso?ca=47TTomUftv1D6MZfy4gW45gNdMu6utXq42RBzPdUpump">HUNGRYDOG callout</a>
+  </div>
+  <h2 class="sub">Inside this dashboard</h2>
+  <div class="quicklinks">
+    <a class="alt smallbtn" href="#fight">Fight Music $FM</a>
+    <a class="alt smallbtn" href="#ityso">I told you so</a>
+    <a class="alt smallbtn" href="#scrub">Scrub</a>
+    <a class="alt smallbtn" href="#scan">Scan</a>
+    <a class="alt smallbtn" href="#dca">DCA</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div>
+    <p class="brand">skrillacoin<span>.x</span></p>
+    <p>Public desk for BeazyB (Brandon Bankston). Share URL is locked to <a href="https://ud.me/skrillacoin.x" target="_blank" rel="noopener">ud.me/skrillacoin.x</a>. Markets and headlines are live public data. Nothing here is financial advice. DYOR. No returns are guaranteed.</p>
+  </div>
+  <div class="footlinks">
+    <a href="#markets">Top 10</a><a href="#memes">Memes</a><a href="#scrub">Scrub</a><a href="#scan">Scan</a><a href="#dca">DCA</a><a href="#news">News</a><a href="#fight">Fight Music</a><a href="#ityso">I told you so</a><a href="#links">Links</a><a href="https://x.com/BBanksTonz" target="_blank" rel="noopener">X</a>
+  </div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

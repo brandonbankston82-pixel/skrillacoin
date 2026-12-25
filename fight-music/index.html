@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIGHT MUSIC | $FM</title>
+<meta name="description" content="FIGHT MUSIC — the soundtrack of the fighters. Never surrender. Community-powered token on Pump.fun.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0c0d;
+  --panel: #121314;
+  --border: #2a2c2e;
+  --text: #e8e8e6;
+  --muted: #9a9e99;
+  --accent: #c9cdc8;
+  --red: #c44a3a;
+  --positive: #6bbf7a;
+  --negative: #e05a5a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+}
+a { color: inherit; text-decoration: none; }
+nav {
+  padding: 22px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: rgba(11,12,13,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 10;
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+.logo span { color: var(--red); }
+nav a {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-left: 22px;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+nav a:hover { color: var(--accent); }
+.hero {
+  text-align: center;
+  padding: 110px 20px 90px;
+  background: radial-gradient(ellipse at center, #1a1213 0%, var(--bg) 70%);
+}
+.tag {
+  color: var(--red);
+  letter-spacing: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(64px, 12vw, 120px);
+  line-height: 0.85;
+  letter-spacing: -2px;
+  margin: 28px 0 20px;
+  font-weight: 900;
+}
+h1 span { color: var(--red); }
+.hero p, .intro {
+  color: var(--muted);
+  max-width: 640px;
+  margin: 18px auto;
+  font-size: 16px;
+}
+.btn {
+  display: inline-block;
+  padding: 14px 26px;
+  background: var(--red);
+  color: white;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 8px;
+  border: none;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn.outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--accent);
+}
+.btn.outline:hover { border-color: var(--accent); }
+section { padding: 80px 7%; text-align: center; }
+h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 5vw, 52px);
+  margin: 12px 0 20px;
+  font-weight: 700;
+}
+.label {
+  color: var(--red);
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.dashboard { background: #0e0f10; }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  max-width: 1000px;
+  margin: 40px auto;
+}
+.metric {
+  background: var(--panel);
+  padding: 22px 14px;
+  border: 1px solid var(--border);
+  text-align: left;
+  border-radius: 4px;
+}
+.metric small {
+  color: var(--muted);
+  letter-spacing: 1px;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.metric strong {
+  display: block;
+  font-size: 20px;
+  margin-top: 10px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.positive { color: var(--positive); }
+.negative { color: var(--negative); }
+.status { font-size: 12px; color: var(--muted); margin: 20px 0; }
+.chart {
+  max-width: 1000px;
+  margin: 30px auto;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  min-height: 400px;
+  overflow: hidden;
+}
+.chart iframe { width: 100%; height: 480px; border: 0; }
+.chart-placeholder { padding: 80px 20px; color: var(--muted); }
+.address {
+  max-width: 720px;
+  margin: 28px auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 18px 20px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-family: ui-monospace, monospace;
+  line-height: 1.7;
+  border-radius: 4px;
+  color: var(--accent);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1000px;
+  margin: 40px auto;
+}
+.card {
+  background: var(--panel);
+  padding: 32px 24px;
+  border-bottom: 2px solid var(--red);
+  border-radius: 4px;
+  text-align: left;
+}
+.card h3 {
+  font-family: 'Playfair Display', serif;
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.card p { color: var(--muted); margin: 0; font-size: 14px; }
+.manifesto {
+  background: linear-gradient(180deg, #1a0f10, var(--bg));
+}
+.manifesto blockquote {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.35;
+  max-width: 800px;
+  margin: 20px auto;
+}
+footer {
+  padding: 40px 20px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+footer b { color: var(--red); }
+@media (max-width: 600px) {
+  nav a { font-size: 10px; margin-left: 12px; }
+  .hero { padding-top: 80px; }
+  h1 { letter-spacing: -1px; }
+  .chart iframe { height: 380px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">FIGHT<span>MUSIC</span></div>
+  <div>
+    <a href="#story">Story</a>
+    <a href="#dashboard">Live Data</a>
+    <a href="#token">Token</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="tag">The Soundtrack of the Fighters</div>
+  <h1>FIGHT<br><span>MUSIC</span></h1>
+  <p>
+    Life hits hard. The world tests you.<br>
+    But fighters don't fold. They get back up.<br>
+    This is a community built around one thing:<br>
+    NEVER SURRENDER.
+  </p>
+  <a class="btn" href="https://pump.fun/c/eefa0e1b-d106-483d-a779-19f14fc1e3ab/BeazyB43" target="_blank">Get $FM on Pump.fun</a>
+  <a class="btn outline" href="#dashboard">Live Market Data</a>
+</header>
+
+<section class="dashboard" id="dashboard">
+  <div class="label">Fight Music Market Intelligence</div>
+  <h2>The Live Fight Board</h2>
+  <p class="intro">Real market information, when available. No invented numbers. No fake performance statistics.</p>
+
+  <div class="status" id="status">Connecting to market data...</div>
+
+  <div class="metrics">
+    <div class="metric"><small>$FM Price (USD)</small><strong id="price">--</strong></div>
+    <div class="metric"><small>Market Cap</small><strong id="cap">--</strong></div>
+    <div class="metric"><small>Liquidity</small><strong id="liquidity">--</strong></div>
+    <div class="metric"><small>24h Volume</small><strong id="volume">--</strong></div>
+    <div class="metric"><small>24h Change</small><strong id="change">--</strong></div>
+    <div class="metric"><small>24h Transactions</small><strong id="transactions">--</strong></div>
+  </div>
+
+  <div class="chart" id="chart">
+    <div class="chart-placeholder">Waiting for a verified trading pair and chart...</div>
+  </div>
+
+  <p style="color:var(--muted);font-size:11px;margin-top:16px">
+    Source: DexScreener API. Refreshes every 30 seconds.<br>
+    Market data may be delayed or unavailable.
+  </p>
+  <a class="btn outline" href="https://dexscreener.com/solana/5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump" target="_blank">Check DexScreener</a>
+</section>
+
+<section id="story">
+  <div class="label">The Movement</div>
+  <h2>Never Surrender.</h2>
+  <p class="intro">
+    For the underdogs. For the dreamers.<br>
+    For everybody who's ever been knocked down<br>
+    and found the strength to stand back up.<br>
+    Fight Music is about the mindset, the people,<br>
+    and the determination to keep moving.
+  </p>
+  <div class="cards">
+    <div class="card"><h3>Stand Strong</h3><p>Your circumstances do not define you.</p></div>
+    <div class="card"><h3>Never Quit</h3><p>Get back up. Keep fighting. Keep building.</p></div>
+    <div class="card"><h3>Fight Together</h3><p>A community built around a shared spirit.</p></div>
+  </div>
+</section>
+
+<section class="manifesto">
+  <div class="label">The Fighter's Mindset</div>
+  <blockquote>
+    WE DON'T ASK FOR AN EASY FIGHT.<br>
+    WE FIND THE STRENGTH TO KEEP GOING.<br>
+    <span style="color:var(--red)">NEVER SURRENDER.</span>
+  </blockquote>
+</section>
+
+<section id="token">
+  <div class="label">The Token</div>
+  <h2>$FM</h2>
+  <p class="intro">FIGHT MUSIC. Community powered. Launched on Pump.fun.</p>
+  <div class="address" id="contract">5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump</div>
+  <button class="btn" onclick="copyCA()">Copy Contract Address</button>
+  <p id="copyMessage" style="color:var(--positive);margin-top:12px;font-size:13px"></p>
+  <a class="btn" href="https://pump.fun/c/eefa0e1b-d106-483d-a779-19f14fc1e3ab/BeazyB43" target="_blank">Visit Pump.fun</a>
+</section>
+
+<footer>
+  <b>FIGHT MUSIC | $FM</b><br>
+  BUILT FOR THE FIGHTERS. POWERED BY THE COMMUNITY.<br>
+  Not financial advice. Do your own research.<br>
+  Crypto assets involve substantial risk. No returns are guaranteed.<br>
+  © 2026 FIGHT MUSIC.
+</footer>
+
+<script>
+const CA = "5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump";
+const API = "https://api.dexscreener.com/latest/dex/tokens/" + CA;
+
+const money = n => {
+  if (n === undefined || n === null || !Number.isFinite(Number(n))) return "--";
+  return "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+};
+const compact = n => {
+  if (n === undefined || n === null || !Number.isFinite(Number(n))) return "--";
+  return "$" + Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(n);
+};
+function put(id, value) { document.getElementById(id).textContent = value; }
+
+async function updateMarket() {
+  const status = document.getElementById("status");
+  try {
+    const response = await fetch(API, { cache: "no-store" });
+    if (!response.ok) throw new Error("Market data request failed");
+    const data = await response.json();
+    const pairs = (data.pairs || [])
+      .filter(p => p.chainId === "solana")
+      .sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0));
+
+    if (!pairs.length) {
+      status.textContent = "No verified Solana trading pair returned yet. Checking again shortly.";
+      return;
+    }
+
+    const p = pairs[0];
+    put("price", money(p.priceUsd));
+    put("cap", p.marketCap != null ? compact(p.marketCap) :
+         p.fdv != null ? compact(p.fdv) + " FDV" : "--");
+    put("liquidity", compact(p.liquidity?.usd));
+    put("volume", compact(p.volume?.h24));
+
+    const change = p.priceChange?.h24;
+    const changeEl = document.getElementById("change");
+    changeEl.textContent = change == null ? "--" : (change > 0 ? "+" : "") + change.toFixed(2) + "%";
+    changeEl.className = change > 0 ? "positive" : change < 0 ? "negative" : "";
+
+    const tx = p.txns?.h24;
+    put("transactions", tx ?
+      (Number(tx.buys || 0) + Number(tx.sells || 0)).toLocaleString() : "--");
+
+    status.textContent = "LIVE DATA CONNECTED • " + (p.dexId || "Market source") +
+      " • Updated " + new Date().toLocaleTimeString();
+
+    if (p.pairAddress) {
+      const chart = document.getElementById("chart");
+      const src = "https://dexscreener.com/solana/" + encodeURIComponent(p.pairAddress) + "?embed=1&loadChartSettings=0&trades=0&tabs=0&info=0";
+      if (chart.dataset.pair !== p.pairAddress) {
+        chart.dataset.pair = p.pairAddress;
+        chart.innerHTML = "";
+        const iframe = document.createElement("iframe");
+        iframe.src = src;
+        iframe.title = "FIGHT MUSIC live trading chart";
+        iframe.loading = "lazy";
+        iframe.allow = "clipboard-write";
+        chart.appendChild(iframe);
+      }
+    }
+  } catch (error) {
+    status.textContent = "Market data temporarily unavailable. Retrying automatically.";
+    console.error(error);
+  }
+}
+
+async function copyCA() {
+  try {
+    await navigator.clipboard.writeText(CA);
+    put("copyMessage", "CONTRACT COPIED!");
+  } catch (e) {
+    put("copyMessage", "Please manually select and copy the contract.");
+  }
+}
+
+updateMarket();
+setInterval(updateMarket, 30000);
+</script>
+</body>
+</html>
