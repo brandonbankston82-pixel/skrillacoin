@@ -29,8 +29,11 @@
       <a href="#scrub">Scrub</a>
       <a href="#fight">Fight Music</a>
       <a href="#ityso">I told you so</a>
+      <a href="#beta">Beta</a>
       <a href="#links">Links</a>
+      <a href="#signin">Sign in</a>
     </nav>
+    <a class="signinbtn" id="headerSignin" href="#signin">Sign in</a>
     <a class="share" href="https://ud.me/skrillacoin.x" target="_blank" rel="noopener">ud.me/skrillacoin.x</a>
   </div>
 </header>
@@ -46,6 +49,8 @@
     <div class="chips" id="ticker" aria-live="polite"><span class="muted small">Loading ticker…</span></div>
   </div>
 
+  <div class="panel walletstrip" id="deskWallet" aria-live="polite"></div>
+
   <div class="tiles">
     <a class="tile" href="#markets"><b>Top 10 coins</b><span>Live prices, click a row for chart and stats</span></a>
     <a class="tile" href="#memes"><b>Top 10 meme coins</b><span>$BARS pinned at the top</span></a>
@@ -55,6 +60,7 @@
     <a class="tile" href="#scrub"><b>SCRUB</b><span>pump.fun creator tape</span></a>
     <a class="tile red" href="#fight"><b>Fight Music $FM</b><span>Never surrender. Live Fight Board</span></a>
     <a class="tile green" href="#ityso"><b>I told you so</b><span>Paste a CA, get a ready-to-post callout</span></a>
+    <a class="tile" href="#signin" id="signinTile"><b>Sign in</b><span>Connect your Pump.fun / Solana wallet</span></a>
     <a class="tile" href="#links"><b>Links</b><span>Domain, wallet, $BARS mint, invite code</span></a>
   </div>
 
@@ -212,14 +218,68 @@
     <div class="embedacts">
       <a class="alt smallbtn" href="#ityso?ca=2AG4HMFdBYEHoofZCR1anuiPoSVNWwWGQbTRL6WWpump">$BARS</a>
       <a class="alt smallbtn" href="#ityso?ca=5JwiWRkLzATwABWHfmZptd7gygiUeU2cwT3R2Gbhpump">$FM</a>
-      <a class="alt smallbtn" href="#paid">Paid package</a>
+      <a class="alt smallbtn" href="#beta">I Told You So beta</a>
     </div>
   </div>
   <div class="paidnote" id="paid">
-    <b>I Told You So paid package: coming soon.</b>
-    <span>The free callout tool is open below. The paid I Told You So package will be available right here in the SkrillaCoin dashboard. Nothing is for sale yet and no payment is taken on this site.</span>
+    <b>I Told You So beta.</b>
+    <span id="paidNoteText">The free callout tool below stays open to everyone. The beta is for a connected wallet that signs a message and currently holds more than $5 of Fight Music $FM. No payment is taken.</span>
+    <span><a href="#signin">Sign in</a> · <a href="#beta">Open the beta</a></span>
   </div>
   <iframe id="itysoFrame" title="I told you so callout tool" loading="lazy"></iframe>
+</section>
+
+<!-- SIGN IN -->
+<section class="view" id="view-signin" data-view="signin" hidden>
+  <p class="kicker">Pump.fun · Solana wallet</p>
+  <h1 class="h">Sign in</h1>
+  <p class="muted">Connect your Pump.fun / Solana wallet to show its public address on this desk. Only the public address is used.</p>
+
+  <div class="panel signpanel" id="signinOut" aria-live="polite"></div>
+
+  <div class="panel" id="signinChoices">
+    <h2>Connect a wallet</h2>
+    <p class="muted small" id="walletDetect">Checking this browser for a Solana wallet…</p>
+    <div class="walletbtns" id="walletBtns"></div>
+    <p class="fine" id="walletMsg" role="status"></p>
+
+    <h2 class="sub signsub">Or paste a public address</h2>
+    <p class="muted small">No wallet extension? Paste your public Solana wallet address or your Pump.fun profile link (pump.fun/profile/…).</p>
+    <form class="row" id="pasteForm" autocomplete="off">
+      <label class="sr" for="pasteInput">Public Solana wallet address or Pump.fun profile link</label>
+      <input id="pasteInput" type="text" name="public-address" placeholder="Public wallet address or pump.fun/profile link" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">
+      <button type="submit">Use this address</button>
+    </form>
+    <p class="fine" id="pasteMsg" role="status"></p>
+    <p class="fine">Never paste a seed phrase, recovery phrase, or private key. This page never asks for one, and it will refuse one if it is pasted.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What this sign-in is</h2>
+    <ul class="small muted signlist">
+      <li>It saves your <b>public</b> wallet address in this browser only (localStorage). It is not sent to a SkrillaCoin server.</li>
+      <li>It does <b>not</b> log into your Pump.fun account, and it cannot move funds or approve transactions.</li>
+      <li>Signing in does <b>not</b> log into Pump.fun. The I Told You So beta opens only after a connected wallet signs a message and its current $FM holding is worth more than $5.</li>
+      <li>Sign out removes the saved address from this browser.</li>
+    </ul>
+  </div>
+  <div class="panel" id="holderPanel" aria-live="polite">
+    <h2>Fight Music $FM holder check</h2>
+    <p class="muted small">After sign-in, this reads the wallet's current $FM balance and values it in USD. The beta needs a connected wallet that signs a message, and a current holding worth more than $5. Exactly $5 does not qualify.</p>
+    <div id="holderOut" class="muted small">Sign in to check a wallet.</div>
+  </div>
+</section>
+
+<!-- BETA -->
+<section class="view" id="view-beta" data-view="beta" hidden>
+  <p class="kicker">Beta · Fight Music $FM holders</p>
+  <h1 class="h">I Told You So beta</h1>
+  <p class="muted">The paid I Told You So tools, labeled as a beta. Open only when a connected wallet has signed a message and currently holds more than $5 of Fight Music $FM. No payment is taken. The free I told you so tool stays open to everyone.</p>
+  <div class="panel" id="betaGate" aria-live="polite">Checking holder status…</div>
+  <div class="betaframe" id="betaFrameWrap" hidden>
+    <iframe id="betaFrame" title="I Told You So beta" src="about:blank"></iframe>
+  </div>
+  <p class="fine">This check runs in the browser. It is not a secure paywall: someone who edits the page can get around it. Nothing here charges a card.</p>
 </section>
 
 <!-- LINKS -->
@@ -270,10 +330,11 @@
     <p>Public desk for BeazyB (Brandon Bankston). Share URL is locked to <a href="https://ud.me/skrillacoin.x" target="_blank" rel="noopener">ud.me/skrillacoin.x</a>. Markets and headlines are live public data. Nothing here is financial advice. DYOR. No returns are guaranteed.</p>
   </div>
   <div class="footlinks">
-    <a href="#markets">Top 10</a><a href="#memes">Memes</a><a href="#scrub">Scrub</a><a href="#scan">Scan</a><a href="#dca">DCA</a><a href="#news">News</a><a href="#fight">Fight Music</a><a href="#ityso">I told you so</a><a href="#links">Links</a><a href="https://x.com/BBanksTonz" target="_blank" rel="noopener">X</a>
+    <a href="#markets">Top 10</a><a href="#memes">Memes</a><a href="#scrub">Scrub</a><a href="#scan">Scan</a><a href="#dca">DCA</a><a href="#news">News</a><a href="#fight">Fight Music</a><a href="#ityso">I told you so</a><a href="#signin">Sign in</a><a href="#links">Links</a><a href="https://x.com/BBanksTonz" target="_blank" rel="noopener">X</a>
   </div>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="fm-gate.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

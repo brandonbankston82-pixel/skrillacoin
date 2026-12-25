@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="I told you so">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
+<title>I Told You So beta</title>
+<style>
+:root{--bg:#090a0b;--card:#141618;--line:#26292d;--text:#eef1f3;--muted:#9aa3ab;--green:#16c784;--red:#ea3943;--amber:#f5a524}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:24px;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px 12px;font-size:15px}
+button{background:var(--green);color:#04140d;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
+button.alt{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:600}
+button:disabled{opacity:.5}
+.opts{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;color:var(--muted);font-size:14px}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.recent button{font-size:12px;padding:6px 9px;border-radius:999px}
+#status{margin:14px 0;color:var(--muted)}
+#status.err{color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.card h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 button{padding:7px 11px;font-size:13px}
+.head{display:flex;gap:12px;align-items:center}
+.head img{width:48px;height:48px;border-radius:50%;background:#222}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.kv{background:#0e1012;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kv .k{color:var(--muted);font-size:12px}
+.kv .v{font-weight:600;margin-top:2px}
+.up{color:var(--green)}.down{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.flag{padding:7px 10px;border-radius:9px;margin:6px 0;font-size:14px}
+.flag.danger{background:#2a1113;color:#ff8a90}
+.flag.warn{background:#2a2110;color:#ffc766}
+.flag.ok{background:#0f241b;color:#6fe0b0}
+.places{display:flex;flex-wrap:wrap;gap:8px}
+.places a{color:var(--text);background:#0e1012;border:1px solid var(--line);border-radius:999px;padding:7px 12px;text-decoration:none;font-size:13.5px}
+textarea{width:100%;min-height:330px;background:#0e1012;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.hidden{display:none}
+.small{font-size:12.5px;color:var(--muted)}
+button.gold{background:var(--gold);color:#1d1600}
+button.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+button.danger{color:#ff8a90}
+button:disabled{cursor:default}
+a.btn{display:inline-block;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;text-decoration:none}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hidden{display:none !important}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap}
+.pill.pro{background:var(--gold);color:#1d1600;border-color:var(--gold)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px;padding-bottom:2px}
+.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--text);color:#0a0b0c;border-color:var(--text)}
+.tabs .cnt{opacity:.7;font-weight:600}
+.quota{font-size:13px;color:var(--muted);margin-top:8px}
+.quota b{color:var(--text)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{background:#0e1012;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.chips button.on{background:var(--green);color:#04140d;border-color:var(--green)}
+.chips button.locked{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lockbox{border:1px dashed #6b5a1e;background:#1a170c;border-radius:12px;padding:14px;text-align:center;max-width:420px}
+.lockbox .t{font-weight:700;margin-bottom:4px}
+.lockwrap{position:relative}
+.lockwrap .blur{filter:blur(5px);pointer-events:none;user-select:none;opacity:.7;max-height:520px;overflow:hidden}
+.lockwrap .over{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:60px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:10px}
+.plan{background:#0e1012;border:1px solid var(--line);border-radius:14px;padding:14px}
+.plan.pro{border-color:var(--gold)}
+.plan h3{margin:0 0 4px;font-size:17px}
+.price{font-size:28px;font-weight:800;margin:6px 0}
+.price span{font-size:14px;font-weight:500;color:var(--muted)}
+.plan ul{margin:8px 0 12px;padding-left:18px}
+.plan li{margin:4px 0}
+.plan li.no{color:var(--muted);text-decoration:line-through}
+.item{background:#0e1012;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.item .ih{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.item .sym{font-weight:700;font-size:16px}
+.mult{font-weight:800;font-size:18px}
+.flow{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;color:var(--muted);font-size:13.5px}
+.flow b{color:var(--text)}
+.badge{font-size:11.5px;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted)}
+.notice{background:#1a170c;border:1px solid #6b5a1e;color:#ffd98a;border-radius:10px;padding:9px 11px;margin-top:10px;font-size:13.5px}
+.previewbar{background:#1a170c;border:1px solid #6b5a1e;color:#ffd98a;border-radius:10px;padding:7px 11px;font-size:13px;margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.two{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats .kv .v{font-size:20px}
+.msg{font-size:13.5px;color:var(--muted);margin-top:8px;min-height:1em}
+textarea.short{min-height:230px}
+:root{--gold:#f5c542}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div><h1>I Told You So beta</h1></div>
+  <button type="button" class="pill" id="planPill">Free</button>
+</div>
+<p class="sub">Paste any contract or token address and get a deeper dive plus a ready-to-post callout.</p>
+<div class="previewbar" id="previewBar">Beta for connected wallets that signed a message and currently hold more than $5 of Fight Music $FM. No payment is taken. This browser check is not a secure paywall.</div>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-tab="lookup" class="on">Lookup</button>
+  <button type="button" data-tab="tracker">Tracker <span class="cnt" id="tcnt"></span></button>
+  <button type="button" data-tab="watch">Watchlist <span class="cnt" id="wcnt"></span></button>
+  <button type="button" data-tab="history">History <span class="cnt" id="hcnt"></span></button>
+  <button type="button" data-tab="pricing">Pricing</button>
+</nav>
+
+<!-- LOOKUP -->
+<section id="tab-lookup">
+<form id="f" class="row">
+  <input id="ca" type="text" placeholder="Contract or token address (Solana or EVM)" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button type="submit" id="go">Go</button>
+</form>
+<div class="opts">
+  <label><input type="checkbox" id="deep" checked> Deeper callout (more factors)</label>
+  <button type="button" class="alt" id="paste">Paste</button>
+</div>
+<div class="quota" id="quota"></div>
+<div class="recent" id="recent"></div>
+<div id="status"></div>
+<div id="limitCard" class="card hidden">
+  <h2>You've used today's free lookups</h2>
+  <div class="muted">Free includes <span class="limN">3</span> lookups a day, and the count resets at midnight ET. Pro gives you unlimited lookups, every callout style, the full deeper dive, and the "I told you so" tracker.</div>
+  <div class="actions"><button type="button" class="gold" data-pricing>See Pro for $7.99/month</button></div>
+</div>
+<div id="out" class="hidden">
+  <div class="card" id="summary"></div>
+  <div class="card" id="calloutCard">
+    <h2>Ready-to-post callout <span class="two"><a class="btn" id="shareX" target="_blank" rel="noopener">Share to X</a><button type="button" id="copy">Copy</button></span></h2>
+    <div class="chips" id="styles" style="margin-bottom:10px"></div>
+    <textarea id="callout" spellcheck="false"></textarea><div class="small" id="clen"></div>
+    <div class="msg" id="styleMsg"></div>
+    <div class="actions">
+      <button type="button" id="saveCall">📌 Save as my callout</button>
+      <button type="button" class="alt" id="watchBtn">👁 Add to watchlist</button>
+    </div>
+    <div class="msg" id="saveMsg"></div>
+  </div>
+  <div id="deepWrap" class="lockwrap">
+    <div id="deepCards">
+      <div class="card" id="marketCard"><h2>Market</h2><div class="grid" id="market"></div></div>
+      <div class="card" id="pairsCard"><h2>Trading pairs</h2><div id="pairs"></div></div>
+      <div class="card" id="safetyCard"><h2>Safety and holders</h2><div id="safety"></div></div>
+      <div class="card" id="flagsCard"><h2>Risk flags</h2><div id="flags"></div></div>
+      <div class="card" id="copyCard"><h2>Look-alike tokens (same ticker, same chain)</h2><div id="copies"></div></div>
+    </div>
+    <div class="over hidden" id="deepLock"><div class="lockbox"><div class="t">🔒 The full deeper dive is a Pro feature</div><div class="small">Every trading pair, mint and freeze status, top holders, linked wallet groups, risk flags, and look-alike tokens.</div><div class="actions" style="justify-content:center"><button type="button" class="gold sm" data-pricing>Unlock with Pro</button></div></div></div>
+  </div>
+  <div class="card"><h2>Places to check, buy, or trade</h2><div class="places" id="places"></div><div class="small" style="margin-top:8px">Always match the contract address on the site before buying.</div></div>
+</div>
+</section>
+
+<!-- TRACKER -->
+<section id="tab-tracker" class="hidden">
+  <div id="trackerLock"></div>
+  <div id="trackerBody">
+    <div class="card">
+      <h2>Track record <button type="button" class="alt sm" id="refreshTracker">Refresh prices</button></h2>
+      <div class="grid stats" id="stats"></div>
+      <div class="small" style="margin-top:8px">Multiples compare the market cap when you saved the callout with the latest market cap from DexScreener. Past moves don't predict future ones. Not financial advice.</div>
+      <div class="msg" id="trackerMsg"></div>
+    </div>
+    <div class="card">
+      <h2>My callouts <button type="button" class="alt sm" id="exportTracker">Export CSV</button></h2>
+      <div id="trackerList"></div>
+    </div>
+    <div class="card hidden" id="itsCard">
+      <h2>"I told you so" follow-up post <span class="two"><a class="btn" id="itsShare" target="_blank" rel="noopener">Share to X</a><button type="button" id="itsCopy">Copy</button></span></h2>
+      <textarea id="itsPost" class="short" spellcheck="false"></textarea>
+      <div class="small">Edit before posting. It only includes numbers pulled from DexScreener.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WATCHLIST -->
+<section id="tab-watch" class="hidden">
+  <div id="watchLock"></div>
+  <div id="watchBody">
+    <div class="card">
+      <h2>Watchlist <button type="button" class="alt sm" id="refreshWatch">Refresh prices</button></h2>
+      <div class="small">Tokens you're watching but haven't called. Add them from any lookup result with "Add to watchlist".</div>
+      <div class="msg" id="watchMsg"></div>
+      <div id="watchList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="tab-history" class="hidden">
+  <div class="card">
+    <h2>Callout history <span class="two"><button type="button" class="alt sm" id="exportHistory">Export CSV</button><button type="button" class="alt sm" id="exportHistoryTxt">Export text</button><button type="button" class="alt sm danger" id="clearHistory">Clear</button></span></h2>
+    <div class="small" id="historyNote"></div>
+    <div class="msg" id="historyMsg"></div>
+    <div id="historyList"></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="tab-pricing" class="hidden">
+  <div class="card">
+    <h2>Plans</h2>
+    <div class="muted">Pick what fits how often you post.</div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">$0</div>
+        <ul>
+          <li><span class="limN">3</span> token lookups a day</li>
+          <li>Standard ready-to-post callout with Copy</li>
+          <li>Places to check, buy, or trade</li>
+          <li>Last <span id="freeHistN">10</span> lookups in history</li>
+          <li class="no">Extra callout styles and share to X</li>
+          <li class="no">Full deeper dive</li>
+          <li class="no">"I told you so" tracker and track record</li>
+          <li class="no">Watchlist and exports</li>
+        </ul>
+      </div>
+      <div class="plan pro">
+        <h3>Pro <span class="badge" style="border-color:var(--gold);color:var(--gold)">For callers who post often</span></h3>
+        <div class="price">$7.99 <span>/ month</span></div>
+        <ul>
+          <li>Unlimited lookups</li>
+          <li>4 callout styles: Standard, Short, Deep, Hype, each with Copy</li>
+          <li>Share to X with the post filled in</li>
+          <li>Full deeper dive: pairs, mint and freeze, holders, linked wallets, risk flags, look-alikes</li>
+          <li>"I told you so" tracker: save a callout with its market cap, refresh later, and get a follow-up post</li>
+          <li>Track record stats: callouts, best multiple, how many went 2x or more</li>
+          <li>Watchlist</li>
+          <li>Full history with CSV and text export</li>
+        </ul>
+        <button type="button" class="gold" id="subscribe" style="width:100%" hidden>Subscribe</button>
+        <div class="msg" id="checkoutMsg"></div>
+      </div>
+    </div>
+    <div class="small" style="margin-top:12px">Pro is a set of research and posting tools. It doesn't predict prices or promise profits. Always do your own research. Not financial advice.</div>
+    <div class="notice" id="previewBox" style="margin-top:14px">
+      <b>Beta access comes from the Fight Music $FM holder check.</b> There is no preview switch and no payment on this page.
+    </div>
+  </div>
+</section>
+
+<p class="small" style="margin-top:22px">Data comes from public DexScreener and RugCheck APIs. Saved callouts, watchlist, and history stay in this browser only. Not financial advice. DYOR.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const TZ = 'America/Detroit';
+let last = null;
+
+function esc(s){return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function num(x){const n = Number(x); return Number.isFinite(n) ? n : null;}
+function usd(x){const n = num(x); if(n===null) return 'n/a'; const a=Math.abs(n);
+  if(a>=1e9) return '$'+(n/1e9).toFixed(2)+'B'; if(a>=1e6) return '$'+(n/1e6).toFixed(2)+'M';
+  if(a>=1e3) return '$'+(n/1e3).toFixed(1)+'K'; if(a>=1) return '$'+n.toFixed(2);
+  if(a===0) return '$0'; return '$'+n.toPrecision(3);}
+function pct(x, signed=true){const n=num(x); if(n===null) return 'n/a'; return (signed && n>0?'+':'')+(Math.abs(n)>=100?n.toFixed(0):n.toFixed(1))+'%';}
+function when(ms){if(!ms) return 'unknown'; return new Date(ms).toLocaleString('en-US',{timeZone:TZ,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET';}
+function age(ms){if(!ms) return ''; const m=(Date.now()-ms)/60000; if(m<60) return Math.round(m)+' min old'; if(m<1440) return (m/60).toFixed(1)+' hours old'; return (m/1440).toFixed(1)+' days old';}
+function extractCA(s){
+  s = (s||'').trim();
+  const evm = s.match(/0x[a-fA-F0-9]{40}/); if(evm) return evm[0];
+  const sol = s.match(/[1-9A-HJ-NP-Za-km-z]{32,44}/); if(sol) return sol[0];
+  return null;
+}
+async function jget(url){const r = await fetch(url,{cache:'no-store'}); if(!r.ok) throw new Error(r.status+' '+url); return r.json();}
+
+const CHAIN_NAMES={solana:'Solana',ink:'Ink',ethereum:'Ethereum',base:'Base',bsc:'BNB Chain',robinhood:'Robinhood Chain'};
+const DEX_NAMES={pumpfun:'Pump.fun bonding curve',pumpswap:'PumpSwap',raydium:'Raydium',meteora:'Meteora',orca:'Orca',uniswap:'Uniswap'};
+function chainName(c){return CHAIN_NAMES[c]||c;}
+function liqUsd(d){ const l = num(d.main.liquidity?.usd); if(l!==null) return l; const r = num(d.rc?.totalMarketLiquidity); return r; }
+const lpName = n => String(n||'').replace(/pump\.fun/i,'Pump.fun');
+function dexName(p){const d=DEX_NAMES[p.dexId]||p.dexId; const lab=(p.labels||[]).join(' '); return lab? d+' '+lab : d;}
+
+async function lookup(ca){
+  const isEvm = ca.startsWith('0x');
+  const key = a => isEvm ? String(a).toLowerCase() : String(a);
+  const dex = await jget('https://api.dexscreener.com/latest/dex/tokens/'+ca);
+  let all = dex.pairs || [];
+  let base = all.filter(p => key(p.baseToken.address) === key(ca));
+  let pairLookup = false;
+  if(!base.length){
+    // maybe a pair address was pasted
+    for(const chain of (isEvm ? ['ink','ethereum','base','bsc'] : ['solana'])){
+      try{ const r = await jget(`https://api.dexscreener.com/latest/dex/pairs/${chain}/${ca}`);
+        const pp = (r.pairs || (r.pair ? [r.pair] : []));
+        if(pp.length){ base = pp; all = pp; pairLookup = true; break; } }catch(e){}
+    }
+  }
+  if(!base.length) throw new Error('No trading pairs found for that address on DexScreener. Check the address and try again.');
+  const liqOf = p => num((p.liquidity||{}).usd) || 0;
+  const sorted = [...base].sort((a,b)=> liqOf(b)-liqOf(a) || (num(b.volume?.h24)||0)-(num(a.volume?.h24)||0));
+  const main = sorted[0];
+  const token = main.baseToken;
+  const chain = main.chainId;
+  const tokenAddr = token.address;
+
+  let rc = null, rcErr = null;
+  if(chain === 'solana'){
+    try{ rc = await jget('https://api.rugcheck.xyz/v1/tokens/'+tokenAddr+'/report'); }catch(e){ rcErr = 'RugCheck did not return a report.'; }
+  }
+  let copies = null;
+  try{
+    const s = await jget('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(token.symbol));
+    const seen = new Map();
+    for(const p of (s.pairs||[])){
+      if(p.chainId !== chain) continue;
+      if(key(p.baseToken.address) === key(tokenAddr)) continue;
+      if(String(p.baseToken.symbol).toLowerCase() !== String(token.symbol).toLowerCase()) continue;
+      const k = key(p.baseToken.address);
+      const prev = seen.get(k);
+      if(!prev || liqOf(p) > liqOf(prev)) seen.set(k,p);
+    }
+    copies = [...seen.values()].sort((a,b)=> liqOf(b)-liqOf(a));
+    copies.capped = (s.pairs||[]).length >= 30;
+  }catch(e){ copies = null; }
+
+  // holders
+  let holders = null;
+  if(rc && Array.isArray(rc.topHolders)){
+    const known = rc.knownAccounts || {};
+    const poolIds = new Set();
+    for(const m of (rc.markets||[])){ poolIds.add(m.pubkey); poolIds.add(m.liquidityA); poolIds.add(m.liquidityB); }
+    for(const p of base) poolIds.add(p.pairAddress);
+    const label = h => { const k = known[h.owner] || known[h.address]; return k ? (k.name || k.type) : ''; };
+    const isPool = h => poolIds.has(h.owner) || poolIds.has(h.address) || /AMM|POOL/i.test((known[h.owner]||known[h.address]||{}).type||'');
+    const supply = num(rc.token?.supply);
+    const rows = rc.topHolders.map(h => ({...h, label: label(h), pool: isPool(h)}));
+    const nonPool = rows.filter(h => !h.pool);
+    const top10 = nonPool.slice(0,10).reduce((s,h)=>s+(num(h.pct)||0),0);
+    const creatorRow = rows.find(h => h.owner === rc.creator);
+    let creatorPct = creatorRow ? num(creatorRow.pct) : null;
+    if(creatorPct===null && supply && num(rc.creatorBalance)!==null){ const dec = num(rc.token?.decimals)||0; creatorPct = (num(rc.creatorBalance)/Math.pow(10,0))/supply*100; if(creatorPct>100) creatorPct = null; }
+    const supplyUi = supply ? supply/Math.pow(10, num(rc.token?.decimals)||0) : null;
+    const insiders = (rc.insiderNetworks||[]).map(n => ({size:n.size, pct: supply ? (num(n.currentHolding)||0)/supply*100 : null})).sort((a,b)=>(b.pct||0)-(a.pct||0));
+    holders = {total: rc.totalHolders, rows: rows.slice(0,12), top10, creatorPct, insiders, supplyUi};
+  }
+  return {ca, tokenAddr, token, chain, main, pairs: sorted, rc, rcErr, copies, holders, fetchedAt: Date.now(), pairLookup};
+}
+
+
+/* ---------- Plan settings ---------- */
+const FREE_DAILY_LOOKUPS = 3;
+const FREE_HISTORY = 10;
+// TODO before launch: put the real subscription checkout link here (for example a Stripe Payment Link
+// for a $7.99/month recurring price). While it is empty, the Subscribe button says checkout is coming soon.
+const CHECKOUT_URL = '';
+const PRO_STYLES = ['short','deep','hype'];
+
+function store(k, fallback){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; }catch(e){ return fallback; } }
+function put(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+// Pro is only a local preview flag for now. Real subscriptions need a payment provider and a server check.
+function isPreviewPro(){ return window.__fmBetaEligible === true; }
+function isPro(){ return isPreviewPro(); }
+function dayKey(ms=Date.now()){ return new Date(ms).toLocaleDateString('en-CA',{timeZone:TZ}); }
+function shortDay(ms){ if(!ms) return 'unknown'; return new Date(ms).toLocaleDateString('en-US',{timeZone:TZ,month:'short',day:'numeric'}); }
+function mult(x){ const n = num(x); if(n===null) return 'n/a'; if(n>=10) return n.toFixed(1)+'x'; return n.toFixed(2)+'x'; }
+function xIntent(text){ return 'https://x.com/intent/post?text=' + encodeURIComponent(text); }
+function launchInfo(d){
+  const created = d.pairs.map(p=>p.pairCreatedAt).filter(Boolean);
+  const first = created.length ? Math.min(...created) : null;
+  const onCurve = d.pairs.some(p=>p.dexId==='pumpfun');
+  const graduated = d.pairs.some(p=>p.dexId==='pumpswap');
+  const lp = d.rc?.launchpad?.name || '';
+  let where = '';
+  if(lp) where = lpName(lp);
+  else if(onCurve || graduated) where = 'Pump.fun';
+  if(graduated) where += (where?', ':'') + 'graduated to PumpSwap';
+  else if(onCurve) where += (where?', ':'') + 'still on the bonding curve';
+  else if(!lp) where = dexName(d.main);
+  return {first, where, onCurve, graduated, lp};
+}
+
+function socials(d){
+  const info = d.pairs.map(p=>p.info).find(Boolean) || {};
+  return {websites: info.websites||[], socials: info.socials||[], image: info.imageUrl || d.rc?.fileMeta?.image || ''};
+}
+
+function flags(d){
+  const out = [];
+  const m = d.main, rc = d.rc;
+  if(rc){
+    if(rc.rugged) out.push(['danger','RugCheck marks this token as rugged.']);
+    if(rc.mintAuthority) out.push(['danger','Mint authority is still on, so more tokens can be created.']);
+    if(rc.freezeAuthority) out.push(['danger','Freeze authority is still on, so wallets can be frozen.']);
+    if(num(rc.transferFee?.pct) > 0) out.push(['warn',`Transfer fee of ${rc.transferFee.pct}%.`]);
+    for(const r of (rc.risks||[])){
+      if(/mint|freeze/i.test(r.name) && ((/mint/i.test(r.name) && rc.mintAuthority) || (/freeze/i.test(r.name) && rc.freezeAuthority))) continue;
+      if(/low liquidity/i.test(r.name)){ out.push(['warn', `Low liquidity${liqUsd(d)!==null?' (about '+usd(liqUsd(d))+')':''}.`]); continue; }
+      out.push([r.level==='danger'?'danger':'warn', `${r.name}${r.value?' ('+r.value+')':''}${r.description?': '+r.description:''}`]);
+    }
+  }
+  const liq = liqUsd(d);
+  if(liq!==null && liq < 5000 && !(rc?.risks||[]).some(r=>/liquidity/i.test(r.name))) out.push(['warn',`Low liquidity (${usd(liq)}).`]);
+  const h = d.holders;
+  if(h){
+    if(h.top10 >= 30) out.push(['danger',`Top 10 wallets hold about ${h.top10.toFixed(1)}% (not counting pools).`]);
+    else if(h.top10 >= 20) out.push(['warn',`Top 10 wallets hold about ${h.top10.toFixed(1)}% (not counting pools).`]);
+    for(const n of h.insiders.slice(0,2)) if(n.pct!==null && n.pct >= 3) out.push([n.pct>=10?'danger':'warn', `A linked group of ${n.size} wallets holds about ${n.pct.toFixed(1)}% of supply.`]);
+    if(h.creatorPct !== null && h.creatorPct >= 3) out.push(['warn',`Creator wallet holds about ${h.creatorPct.toFixed(1)}%.`]);
+  }
+  const t = m.txns?.h24;
+  if(t && t.sells > t.buys*1.1) out.push(['warn',`Sells have outnumbered buys over 24h (${t.sells.toLocaleString()} to ${t.buys.toLocaleString()}).`]);
+  if(d.copies && d.copies.length) out.push(['warn',`${d.copies.capped?'At least ':''}${d.copies.length} other ${chainName(d.chain)} token${d.copies.length>1?'s use':' uses'} the ${d.token.symbol} ticker. Check the CA.`]);
+  const pch = num(m.priceChange?.h1);
+  if(pch !== null && pch <= -20) out.push(['warn',`Down ${Math.abs(pch).toFixed(1)}% in the last hour.`]);
+  if(!out.length) out.push(['ok','No major risk flags found in the data checked.']);
+  return out;
+}
+
+function buildCallout(d, deep){
+  const m = d.main, t = d.token, rc = d.rc, h = d.holders;
+  const L = launchInfo(d), S = socials(d);
+  const lines = [];
+  lines.push(`🎯 $${t.symbol} (${t.name}) on ${chainName(d.chain)}`);
+  lines.push(`CA: ${d.tokenAddr}`);
+  lines.push('');
+  let launch = `Launched ${when(L.first)}`;
+  if(L.where) launch += ` on ${L.where}`;
+  lines.push(`• ${launch} (${age(L.first)})`);
+  const mc = m.marketCap ?? m.fdv;
+  const liq = liqUsd(d);
+  lines.push(`• ~${usd(mc)} market cap${liq!=null?', ~'+usd(liq)+' liquidity':''}, ~${usd(m.volume?.h24)} volume (24h)`);
+  const pc = m.priceChange||{};
+  const moves = [];
+  if(pc.h1!=null) moves.push(`${pct(pc.h1)} in 1h`);
+  if(pc.h6!=null) moves.push(`${pct(pc.h6)} over 6h`);
+  if(pc.h24!=null) moves.push(`${pct(pc.h24)} over 24h`);
+  if(moves.length) lines.push(`• Price ${moves.join(', ')}`);
+  if(deep){
+    const tx = m.txns?.h24;
+    if(tx) lines.push(`• 24h trades: ${tx.buys.toLocaleString()} buys, ${tx.sells.toLocaleString()} sells`);
+    if(m.quoteToken?.symbol && !['SOL','ETH','WETH'].includes(m.quoteToken.symbol)) lines.push(`• Main pair trades against ${m.quoteToken.symbol}`);
+  }
+  if(h){
+    lines.push(`• ${h.total!=null?Number(h.total).toLocaleString()+' holders, ':''}top 10 hold ~${h.top10.toFixed(1)}% (not counting pools)`);
+  }
+  if(rc){
+    const mintOff = !rc.mintAuthority, frzOff = !rc.freezeAuthority;
+    lines.push(`• Mint ${mintOff?'off':'ON'}, freeze authority ${frzOff?'off':'ON'}`);
+    if(deep && h && h.creatorPct !== null && h.creatorPct >= 0.1) lines.push(`• Creator wallet holds ~${h.creatorPct < 0.01 ? '0' : h.creatorPct.toFixed(2)}%`);
+  }
+  const links = [];
+  for(const w of S.websites) links.push('🌐 '+w.url.replace(/^https?:\/\//,'').replace(/\/$/,''));
+  for(const s of S.socials) links.push((s.type==='twitter'?'𝕏 ':'🔗 ')+ (s.type==='twitter' ? '@'+s.url.split('/').filter(Boolean).pop() : s.url.replace(/^https?:\/\//,'')));
+  if(links.length){ lines.push(''); lines.push(links.join(' | ')); }
+  lines.push('');
+  const warn = flags(d).filter(f=>f[0]!=='ok').slice(0, deep ? 5 : 3);
+  for(const w of warn) lines.push('⚠️ '+w[1]);
+  if(!warn.length && d.copies && !d.copies.length) lines.push('⚠️ New and volatile.');
+  lines.push('Not financial advice. DYOR.');
+  return lines.join('\n');
+}
+
+function kv(k,v,cls=''){return `<div class="kv"><div class="k">${esc(k)}</div><div class="v ${cls}">${v}</div></div>`;}
+function pcCls(x){const n=num(x); return n===null?'':(n>=0?'up':'down');}
+
+
+/* ---------- Extra callout styles (Pro) ---------- */
+function topRisk(d){
+  const f = flags(d).filter(x=>x[0]!=='ok');
+  if(!f.length) return 'New and volatile.';
+  return (f.find(x=>x[0]==='danger') || f[0])[1];
+}
+// Short: made to fit one X post when possible.
+function buildShort(d){
+  const m = d.main, t = d.token, rc = d.rc;
+  const mc = m.marketCap ?? m.fdv;
+  const lines = [];
+  lines.push(`🎯 $${t.symbol} on ${chainName(d.chain)} · ~${usd(mc)} MC`);
+  lines.push(`CA: ${d.tokenAddr}`);
+  const bits = [];
+  if(liqUsd(d)!=null) bits.push(`Liq ~${usd(liqUsd(d))}`);
+  if(m.volume?.h24!=null) bits.push(`Vol 24h ~${usd(m.volume.h24)}`);
+  if(m.priceChange?.h1!=null) bits.push(`1h ${pct(m.priceChange.h1)}`);
+  if(bits.length) lines.push(bits.join(' · '));
+  if(rc) lines.push(`Mint ${rc.mintAuthority?'ON':'off'} · Freeze ${rc.freezeAuthority?'ON':'off'}`);
+  lines.push('⚠️ '+topRisk(d));
+  lines.push('Not financial advice. DYOR.');
+  return lines.join('\n');
+}
+// Hype: louder tone, same facts, keeps the risk notes. No promises.
+function buildHype(d){
+  const m = d.main, t = d.token, rc = d.rc, h = d.holders;
+  const L = launchInfo(d);
+  const mc = m.marketCap ?? m.fdv;
+  const lines = [];
+  lines.push(`🔥 $${t.symbol} (${t.name}) is on the radar 🔥`);
+  lines.push(`CA: ${d.tokenAddr}`);
+  lines.push('');
+  lines.push(`💎 Market cap ~${usd(mc)}${liqUsd(d)!=null?' | Liquidity ~'+usd(liqUsd(d)):''}`);
+  if(m.volume?.h24!=null) lines.push(`📊 24h volume ~${usd(m.volume.h24)}`);
+  const pc = m.priceChange||{};
+  if(pc.h1!=null || pc.h24!=null) lines.push(`📈 ${[pc.h1!=null?pct(pc.h1)+' in 1h':'', pc.h24!=null?pct(pc.h24)+' over 24h':''].filter(Boolean).join(' | ')}`);
+  if(h?.total!=null) lines.push(`👥 ${Number(h.total).toLocaleString()} holders, top 10 hold ~${h.top10.toFixed(1)}%`);
+  if(L.where) lines.push(`🚀 ${L.where}, ${age(L.first)}`);
+  if(rc) lines.push(`🔐 Mint ${rc.mintAuthority?'ON':'off'} | Freeze ${rc.freezeAuthority?'ON':'off'}`);
+  lines.push('');
+  const warn = flags(d).filter(f=>f[0]!=='ok').slice(0,3);
+  for(const w of warn) lines.push('⚠️ '+w[1]);
+  if(!warn.length) lines.push('⚠️ New and volatile.');
+  lines.push('Not financial advice. DYOR.');
+  return lines.join('\n');
+}
+const STYLES = [
+  {id:'standard', name:'Standard', build: d => buildCallout(d, false)},
+  {id:'short', name:'Short', build: buildShort},
+  {id:'deep', name:'Deep', build: d => buildCallout(d, true)},
+  {id:'hype', name:'Hype', build: buildHype},
+];
+let style = 'standard';
+function render(d){
+  const m = d.main, t = d.token, rc = d.rc, h = d.holders, L = launchInfo(d), S = socials(d);
+  $('summary').innerHTML = `<div class="head">${S.image?`<img src="${esc(S.image)}" alt="">`:''}<div>
+    <div style="font-size:19px;font-weight:700">${esc(t.name)} <span class="muted">$${esc(t.symbol)}</span></div>
+    <div class="muted">${esc(chainName(d.chain))} · ${esc(L.where||dexName(m))} · ${esc(age(L.first))}</div>
+    <div class="mono">${esc(d.tokenAddr)}</div></div></div>
+    ${d.pairLookup?`<div class="small" style="margin-top:8px">That looked like a pair address, so this is the pair's main token.</div>`:''}
+    <div class="small" style="margin-top:6px">Data from DexScreener${rc?' and RugCheck':''} at ${esc(when(d.fetchedAt))}. Refresh before posting.</div>`;
+
+  const pc = m.priceChange||{};
+  $('market').innerHTML = [
+    kv('Price', usd(m.priceUsd)),
+    kv('Market cap', usd(m.marketCap ?? m.fdv)),
+    kv('FDV', usd(m.fdv)),
+    kv('Liquidity', liqUsd(d)!==null?usd(liqUsd(d)):'n/a'),
+    kv('Volume 5m / 1h', `${usd(m.volume?.m5)} / ${usd(m.volume?.h1)}`),
+    kv('Volume 6h / 24h', `${usd(m.volume?.h6)} / ${usd(m.volume?.h24)}`),
+    kv('Change 5m', pct(pc.m5), pcCls(pc.m5)),
+    kv('Change 1h', pct(pc.h1), pcCls(pc.h1)),
+    kv('Change 6h', pct(pc.h6), pcCls(pc.h6)),
+    kv('Change 24h', pct(pc.h24), pcCls(pc.h24)),
+    kv('Buys / sells 1h', m.txns?.h1?`${m.txns.h1.buys} / ${m.txns.h1.sells}`:'n/a'),
+    kv('Buys / sells 24h', m.txns?.h24?`${m.txns.h24.buys} / ${m.txns.h24.sells}`:'n/a'),
+    kv('First pair created', esc(when(L.first))),
+    kv('Quote token', esc(m.quoteToken?.symbol||'n/a')),
+  ].join('');
+
+  $('pairs').innerHTML = `<table><tr><th>DEX</th><th>Pair</th><th class="n">Liquidity</th><th class="n">Vol 24h</th></tr>`+
+    d.pairs.slice(0,8).map(p=>`<tr><td>${esc(dexName(p))}</td><td><a class="mono" style="color:inherit" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.baseToken.symbol)}/${esc(p.quoteToken.symbol)}</a></td><td class="n">${p.liquidity?.usd!=null?usd(p.liquidity.usd):'n/a'}</td><td class="n">${usd(p.volume?.h24)}</td></tr>`).join('')+`</table>`;
+
+  let sh = '';
+  if(rc){
+    sh += `<div class="grid">`+[
+      kv('Mint authority', rc.mintAuthority?'<span class="down">On</span>':'<span class="up">Off</span>'),
+      kv('Freeze authority', rc.freezeAuthority?'<span class="down">On</span>':'<span class="up">Off</span>'),
+      kv('RugCheck score', rc.score_normalised!=null?esc(rc.score_normalised)+' (lower is safer)':'n/a'),
+      kv('Holders', h?.total!=null?Number(h.total).toLocaleString():'n/a'),
+      kv('Top 10 (excl. pools)', h?h.top10.toFixed(1)+'%':'n/a'),
+      kv('Creator holds', h && h.creatorPct!==null ? h.creatorPct.toFixed(2)+'%' : 'n/a'),
+      kv('Linked wallet groups', h?`${h.insiders.length}${rc.graphInsidersDetected!=null?' ('+rc.graphInsidersDetected+' accounts)':''}`:'n/a'),
+      kv('Launchpad', esc(lpName(rc.launchpad?.name)||'n/a')),
+    ].join('')+`</div>`;
+    if(rc.creator) sh += `<div class="small mono" style="margin-top:8px">Creator: ${esc(rc.creator)}</div>`;
+    if(h && h.rows.length){
+      sh += `<table style="margin-top:10px"><tr><th>Top holders</th><th>Label</th><th class="n">Share</th></tr>`+
+        h.rows.map(r=>`<tr><td class="mono">${esc(r.owner)}</td><td>${esc(r.label || (r.pool?'Pool':''))}${r.insider?' · insider':''}</td><td class="n">${(num(r.pct)||0).toFixed(2)}%</td></tr>`).join('')+`</table>`;
+    }
+    if(h && h.insiders.length) sh += `<div class="small" style="margin-top:8px">Linked wallet groups: `+h.insiders.slice(0,5).map(n=>`${n.size} wallets holding ~${n.pct!==null?n.pct.toFixed(1):'?'}%`).join('; ')+`</div>`;
+  } else {
+    sh = `<div class="muted">${d.chain==='solana'?esc(d.rcErr||'No safety report available.'):'Holder and authority checks come from RugCheck, which only covers Solana. Check the explorer for holders and contract safety.'}</div>`;
+  }
+  $('safety').innerHTML = sh;
+
+  $('flags').innerHTML = flags(d).map(([lvl,txt])=>`<div class="flag ${lvl}">${lvl==='ok'?'✅':'⚠️'} ${esc(txt)}</div>`).join('');
+
+  if(d.copies===null) $('copies').innerHTML = '<div class="muted">Copycat search failed.</div>';
+  else if(!d.copies.length) $('copies').innerHTML = '<div class="muted">No other tokens with this ticker found on this chain in DexScreener search.</div>';
+  else $('copies').innerHTML = `<table><tr><th>Name</th><th>CA</th><th class="n">Liquidity</th></tr>`+
+    d.copies.slice(0,10).map(p=>`<tr><td>${esc(p.baseToken.name)} <span class="muted">$${esc(p.baseToken.symbol)}</span></td><td><a class="mono" style="color:inherit" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.baseToken.address)}</a></td><td class="n">${p.liquidity?.usd!=null?usd(p.liquidity.usd):'n/a'}</td></tr>`).join('')+`</table>`+
+    (d.copies.length>10?`<div class="small">Showing 10 of ${d.copies.length}.</div>`:'');
+
+  const a = d.tokenAddr, P = [];
+  const add = (name,url) => P.push(`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`);
+  add('DexScreener', m.url);
+  if(d.chain==='solana'){
+    add('Pump.fun', 'https://pump.fun/coin/'+a);
+    add('RugCheck', 'https://rugcheck.xyz/tokens/'+a);
+    add('Solscan', 'https://solscan.io/token/'+a);
+    add('GMGN', 'https://gmgn.ai/sol/token/'+a);
+    add('Photon', 'https://photon-sol.tinyastro.io/en/lp/'+(m.pairAddress||a));
+    add('Birdeye', 'https://birdeye.so/token/'+a+'?chain=solana');
+    add('Jupiter swap', 'https://jup.ag/swap/SOL-'+a);
+  } else {
+    const ex = {ink:'https://explorer.inkonchain.com/token/',ethereum:'https://etherscan.io/token/',base:'https://basescan.org/token/',bsc:'https://bscscan.com/token/'}[d.chain];
+    if(ex) add('Block explorer', ex+a);
+    if(d.chain==='ink') add('Hookit', 'https://hookit.fun');
+    add('GMGN', 'https://gmgn.ai/'+d.chain+'/token/'+a);
+  }
+  for(const w of S.websites) add(w.label||'Website', w.url);
+  for(const s of S.socials) add(s.type==='twitter'?'X / Twitter':(s.type||'Social'), s.url);
+  $('places').innerHTML = P.join('');
+
+  refreshCallout();
+  $('out').classList.remove('hidden');
+}
+
+/* ---------- Callout styles, share, save buttons ---------- */
+function drawStyles(){
+  const pro = isPro();
+  $('styles').innerHTML = STYLES.map(s => {
+    const locked = !pro && PRO_STYLES.includes(s.id);
+    return `<button type="button" data-style="${s.id}" class="${style===s.id?'on':''} ${locked?'locked':''}">${locked?'🔒 ':''}${s.name}</button>`;
+  }).join('');
+}
+function refreshCallout(){
+  if(!last) return;
+  if(!isPro()) style = $('deep').checked ? 'deep' : 'standard';
+  // Free users keep the original behavior of the "Deeper callout" checkbox.
+  const s = STYLES.find(x=>x.id===style) || STYLES[0];
+  const c = s.build(last);
+  $('callout').value = c;
+  $('clen').textContent = `${s.name} style · ${c.length} characters` + (c.length>280?' (longer than one X post, fine for Pump.fun callouts or threads)':'');
+  $('shareX').href = xIntent(c);
+  drawStyles();
+  drawSaveButtons();
+}
+$('styles').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const id = b.dataset.style;
+  if(!isPro() && PRO_STYLES.includes(id)){ $('styleMsg').innerHTML = `The ${esc(STYLES.find(s=>s.id===id).name)} style is part of Pro. <a href="#" data-pricing style="color:var(--gold)">See Pro for $7.99/month</a>`; return; }
+  $('styleMsg').textContent = '';
+  style = id;
+  if(id==='deep' || id==='standard') $('deep').checked = id==='deep';
+  refreshCallout();
+});
+$('shareX').addEventListener('click', e => {
+  if(!isPro()){ e.preventDefault(); $('styleMsg').innerHTML = `Share to X is part of Pro. <a href="#" data-pricing style="color:var(--gold)">See Pro for $7.99/month</a>`; }
+});
+function drawShareLock(){ $('shareX').textContent = isPro() ? 'Share to X' : '🔒 Share to X'; }
+
+function sameAddr(a,b){ return String(a).startsWith('0x') ? String(a).toLowerCase()===String(b).toLowerCase() : String(a)===String(b); }
+function drawSaveButtons(){
+  if(!last) return;
+  const pro = isPro();
+  const saved = tracker().some(x=>sameAddr(x.ca,last.tokenAddr));
+  const watched = watch().some(x=>sameAddr(x.ca,last.tokenAddr));
+  $('saveCall').textContent = (pro?'':'🔒 ') + (saved ? '📌 Saved in tracker' : '📌 Save as my callout');
+  $('watchBtn').textContent = (pro?'':'🔒 ') + (watched ? '👁 On watchlist' : '👁 Add to watchlist');
+}
+$('saveCall').addEventListener('click', () => {
+  if(!last) return;
+  if(!isPro()){ $('saveMsg').innerHTML = `Saving callouts to the "I told you so" tracker is part of Pro. <a href="#" data-pricing style="color:var(--gold)">See Pro for $7.99/month</a>`; return; }
+  const list = tracker();
+  const mc = num(last.main.marketCap ?? last.main.fdv), price = num(last.main.priceUsd);
+  const ex = list.find(x=>sameAddr(x.ca,last.tokenAddr));
+  if(ex){ $('saveMsg').textContent = `$${last.token.symbol} is already in your tracker (called ${when(ex.calledAt)} at ${usd(ex.mc)}).`; return; }
+  list.unshift({id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), ca:last.tokenAddr, chain:last.chain, sym:last.token.symbol, name:last.token.name,
+    calledAt: Date.now(), mc, price, style, text: $('callout').value,
+    nowMc: mc, nowPrice: price, checkedAt: Date.now(), peakMc: mc});
+  put('itys-tracker', list);
+  $('saveMsg').textContent = `Saved $${last.token.symbol} to your tracker at ${usd(mc)} market cap. Open the Tracker tab later and refresh to see how it moved.`;
+  drawSaveButtons(); drawCounts();
+});
+$('watchBtn').addEventListener('click', () => {
+  if(!last) return;
+  if(!isPro()){ $('saveMsg').innerHTML = `The watchlist is part of Pro. <a href="#" data-pricing style="color:var(--gold)">See Pro for $7.99/month</a>`; return; }
+  const list = watch();
+  if(list.some(x=>sameAddr(x.ca,last.tokenAddr))){ $('saveMsg').textContent = `$${last.token.symbol} is already on your watchlist.`; return; }
+  const mc = num(last.main.marketCap ?? last.main.fdv);
+  list.unshift({ca:last.tokenAddr, chain:last.chain, sym:last.token.symbol, name:last.token.name, addedAt:Date.now(), mc, price:num(last.main.priceUsd), nowMc:mc, nowPrice:num(last.main.priceUsd), checkedAt:Date.now()});
+  put('itys-watch', list);
+  $('saveMsg').textContent = `Added $${last.token.symbol} to your watchlist.`;
+  drawSaveButtons(); drawCounts();
+});
+
+/* ---------- Free daily lookup limit ---------- */
+function usage(){ const u = store('itys-usage', null); if(!u || u.day !== dayKey()) return {day: dayKey(), cas: []}; return u; }
+function usedToday(){ return usage().cas.length; }
+function noteUsage(ca){
+  if(isPro()) return;
+  const u = usage(); const k = ca.startsWith('0x') ? ca.toLowerCase() : ca;
+  if(!u.cas.includes(k)) u.cas.push(k);
+  put('itys-usage', u);
+}
+function limitReached(ca){
+  if(isPro()) return false;
+  const u = usage(); const k = ca.startsWith('0x') ? ca.toLowerCase() : ca;
+  return !u.cas.includes(k) && u.cas.length >= FREE_DAILY_LOOKUPS;
+}
+function drawQuota(){
+  document.querySelectorAll('.limN').forEach(e => e.textContent = FREE_DAILY_LOOKUPS);
+  $('freeHistN').textContent = FREE_HISTORY;
+  if(isPro()){ $('quota').innerHTML = '<b>Pro</b> · unlimited lookups'; return; }
+  const left = Math.max(0, FREE_DAILY_LOOKUPS - usedToday());
+  $('quota').innerHTML = `<b>${left}</b> of ${FREE_DAILY_LOOKUPS} free lookups left today · <a href="#" data-pricing style="color:var(--gold)">Go unlimited with Pro</a>`;
+}
+
+/* ---------- History ---------- */
+function history(){ return store('itys-history', []); }
+function saveHistory(d){
+  const list = history();
+  const mc = num(d.main.marketCap ?? d.main.fdv);
+  list.unshift({at: Date.now(), ca: d.tokenAddr, chain: d.chain, sym: d.token.symbol, name: d.token.name, mc, price: num(d.main.priceUsd), liq: liqUsd(d)});
+  put('itys-history', list.slice(0, 500));
+}
+function drawHistory(){
+  const pro = isPro();
+  const all = history();
+  const list = pro ? all : all.slice(0, FREE_HISTORY);
+  $('historyNote').textContent = pro ? `${all.length} lookup${all.length===1?'':'s'} saved in this browser.` : `Free keeps your last ${FREE_HISTORY} lookups. Pro keeps up to 500 and adds CSV and text export.`;
+  $('exportHistory').textContent = pro ? 'Export CSV' : '🔒 Export CSV';
+  $('exportHistoryTxt').textContent = pro ? 'Export text' : '🔒 Export text';
+  if(!list.length){ $('historyList').innerHTML = '<div class="muted" style="margin-top:10px">No lookups yet.</div>'; return; }
+  $('historyList').innerHTML = `<table style="margin-top:8px"><tr><th>When</th><th>Token</th><th class="n">Market cap</th><th></th></tr>`+
+    list.map(x=>`<tr><td class="small">${esc(when(x.at))}</td><td><b>$${esc(x.sym)}</b> <span class="muted">${esc(chainName(x.chain))}</span><div class="mono muted">${esc(x.ca)}</div></td><td class="n">${usd(x.mc)}</td><td class="n"><button type="button" class="alt sm" data-open="${esc(x.ca)}">Open</button></td></tr>`).join('')+`</table>`;
+}
+$('historyList').addEventListener('click', e => { const b = e.target.closest('button[data-open]'); if(b){ showTab('lookup'); $('ca').value = b.dataset.open; run(b.dataset.open); } });
+$('clearHistory').addEventListener('click', () => { if(confirm('Clear your lookup history on this device?')){ put('itys-history', []); drawHistory(); drawCounts(); } });
+
+function csvCell(v){ v = v==null ? '' : String(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function download(name, text, type){
+  const blob = new Blob([text], {type});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function needPro(msgId, what){ if(isPro()) return false; $(msgId).innerHTML = `${what} is part of Pro. <a href="#" data-pricing style="color:var(--gold)">See Pro for $7.99/month</a>`; return true; }
+$('exportHistory').addEventListener('click', () => {
+  if(needPro('historyMsg','Export')) return;
+  const rows = [['time_et','symbol','name','chain','contract','market_cap_usd','price_usd','liquidity_usd']];
+  for(const x of history()) rows.push([when(x.at), x.sym, x.name, x.chain, x.ca, x.mc, x.price, x.liq]);
+  download(`i-told-you-so-history-${dayKey()}.csv`, rows.map(r=>r.map(csvCell).join(',')).join('\n'), 'text/csv');
+  $('historyMsg').textContent = 'History exported as CSV.';
+});
+$('exportHistoryTxt').addEventListener('click', () => {
+  if(needPro('historyMsg','Export')) return;
+  const txt = history().map(x=>`${when(x.at)} | $${x.sym} (${x.name}) | ${chainName(x.chain)} | MC ${usd(x.mc)} | ${x.ca}`).join('\n');
+  download(`i-told-you-so-history-${dayKey()}.txt`, txt || 'No lookups yet.', 'text/plain');
+  $('historyMsg').textContent = 'History exported as text.';
+});
+
+/* ---------- Tracker ---------- */
+function tracker(){ return store('itys-tracker', []); }
+function ratio(x){ return (x.mc && x.nowMc!=null) ? x.nowMc / x.mc : null; }
+function peakRatio(x){ const p = Math.max(x.peakMc ?? 0, x.nowMc ?? 0); return (x.mc && p) ? p / x.mc : null; }
+function multCls(r){ return r==null ? '' : (r>=1 ? 'up' : 'down'); }
+
+// Pull current market caps for many tokens at once from DexScreener (up to 30 addresses per request).
+async function currentMcaps(items){
+  const out = new Map();
+  const addrs = [...new Set(items.map(x=>x.ca))];
+  for(let i=0;i<addrs.length;i+=30){
+    const chunk = addrs.slice(i,i+30);
+    const r = await jget('https://api.dexscreener.com/latest/dex/tokens/'+chunk.join(','));
+    const byTok = new Map();
+    for(const p of (r.pairs||[])){
+      const a = p.baseToken.address; const k = a.startsWith('0x') ? a.toLowerCase() : a;
+      const liq = num(p.liquidity?.usd)||0;
+      const prev = byTok.get(k);
+      if(!prev || liq > (num(prev.liquidity?.usd)||0)) byTok.set(k,p);
+    }
+    for(const [k,p] of byTok) out.set(k, {mc: num(p.marketCap ?? p.fdv), price: num(p.priceUsd)});
+  }
+  return out;
+}
+function keyOf(ca){ return ca.startsWith('0x') ? ca.toLowerCase() : ca; }
+
+async function refreshTracker(){
+  const list = tracker();
+  if(!list.length){ $('trackerMsg').textContent = 'Nothing saved yet.'; return; }
+  $('refreshTracker').disabled = true; $('trackerMsg').textContent = 'Refreshing prices...';
+  try{
+    const cur = await currentMcaps(list);
+    let missing = 0;
+    for(const x of list){
+      const c = cur.get(keyOf(x.ca));
+      if(!c || c.mc==null){ missing++; x.missing = true; continue; }
+      x.missing = false; x.nowMc = c.mc; x.nowPrice = c.price; x.checkedAt = Date.now();
+      x.peakMc = Math.max(x.peakMc ?? 0, c.mc, x.mc ?? 0);
+    }
+    put('itys-tracker', list);
+    $('trackerMsg').textContent = `Updated ${when(Date.now())}.` + (missing ? ` ${missing} token${missing>1?'s have':' has'} no current DexScreener data.` : '');
+  }catch(e){ $('trackerMsg').textContent = 'Could not refresh: '+(e.message||e); }
+  finally{ $('refreshTracker').disabled = false; drawTracker(); }
+}
+
+function drawTracker(){
+  const list = tracker();
+  const rs = list.map(ratio).filter(r=>r!=null);
+  const best = list.map(x=>({x, r: peakRatio(x)})).filter(o=>o.r!=null).sort((a,b)=>b.r-a.r)[0];
+  const twoX = list.filter(x => (peakRatio(x) ?? 0) >= 2).length;
+  const up = rs.filter(r=>r>=1).length;
+  $('stats').innerHTML = [
+    kv('Callouts saved', String(list.length)),
+    kv('Best multiple (peak)', best ? `${mult(best.r)} <span class="muted" style="font-size:13px">$${esc(best.x.sym)}</span>` : 'n/a', best && best.r>=1 ? 'up' : ''),
+    kv('Went 2x or more', list.length ? `${twoX} of ${list.length}` : 'n/a'),
+    kv('Up since callout', rs.length ? `${up} of ${rs.length}` : 'n/a'),
+  ].join('');
+  if(!list.length){
+    $('trackerList').innerHTML = '<div class="muted">No saved callouts yet. Look up a token and tap "Save as my callout" to record its market cap at that moment.</div>';
+    return;
+  }
+  $('trackerList').innerHTML = list.map(x => {
+    const r = ratio(x), pr = peakRatio(x);
+    return `<div class="item">
+      <div class="ih"><div><span class="sym">$${esc(x.sym)}</span> <span class="muted">${esc(x.name)} · ${esc(chainName(x.chain))}</span></div>
+        <div class="mult ${multCls(r)}">${r!=null?mult(r):'n/a'}</div></div>
+      <div class="flow"><span>Called at <b>${usd(x.mc)}</b> on ${esc(shortDay(x.calledAt))}</span><span>Now <b>${x.missing?'no data':usd(x.nowMc)}</b></span>${pr!=null && x.peakMc > (x.nowMc??0) ? `<span>Peak seen <b>${usd(x.peakMc)}</b> (${mult(pr)})</span>`:''}</div>
+      <div class="small">Saved ${esc(when(x.calledAt))} · last checked ${esc(when(x.checkedAt))}</div>
+      <div class="mono muted">${esc(x.ca)}</div>
+      <div class="actions">
+        <button type="button" class="sm" data-its="${esc(x.id)}">Make "I told you so" post</button>
+        <button type="button" class="alt sm" data-open="${esc(x.ca)}">Open</button>
+        <button type="button" class="alt sm danger" data-del="${esc(x.id)}">Remove</button>
+      </div></div>`;
+  }).join('');
+}
+
+function buildItsPost(x){
+  const r = ratio(x), pr = peakRatio(x);
+  const L = [];
+  if(r != null && r >= 1.5){
+    L.push(`📣 I told you so. $${x.sym}`);
+  } else {
+    L.push(`📣 $${x.sym} callout update`);
+  }
+  L.push(`CA: ${x.ca}`);
+  L.push('');
+  L.push(`Called ${shortDay(x.calledAt)} at ~${usd(x.mc)} market cap.`);
+  if(x.missing) L.push('No current DexScreener data for this token.');
+  else L.push(`Now ~${usd(x.nowMc)}${r!=null ? `, ${mult(r)} from the call` : ''}.`);
+  if(!x.missing && pr != null && x.peakMc > (x.nowMc ?? 0) * 1.05) L.push(`Peak seen since the call: ~${usd(x.peakMc)} (${mult(pr)}).`);
+  L.push('');
+  L.push('Past performance does not predict future results. Not financial advice. DYOR.');
+  return L.join('\n');
+}
+$('trackerList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.open){ showTab('lookup'); $('ca').value = b.dataset.open; run(b.dataset.open); return; }
+  if(b.dataset.del){ put('itys-tracker', tracker().filter(x=>x.id!==b.dataset.del)); $('itsCard').classList.add('hidden'); drawTracker(); drawCounts(); drawSaveButtons(); return; }
+  if(b.dataset.its){
+    const x = tracker().find(y=>y.id===b.dataset.its); if(!x) return;
+    const post = buildItsPost(x);
+    $('itsPost').value = post; $('itsShare').href = xIntent(post);
+    $('itsCard').classList.remove('hidden');
+    $('itsCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+});
+$('refreshTracker').addEventListener('click', refreshTracker);
+$('exportTracker').addEventListener('click', () => {
+  const rows = [['symbol','name','chain','contract','called_at_et','called_mc_usd','called_price_usd','now_mc_usd','now_price_usd','multiple_now','peak_mc_seen_usd','last_checked_et']];
+  for(const x of tracker()) rows.push([x.sym, x.name, x.chain, x.ca, when(x.calledAt), x.mc, x.price, x.nowMc, x.nowPrice, ratio(x)!=null?ratio(x).toFixed(2):'', x.peakMc, when(x.checkedAt)]);
+  download(`i-told-you-so-tracker-${dayKey()}.csv`, rows.map(r=>r.map(csvCell).join(',')).join('\n'), 'text/csv');
+  $('trackerMsg').textContent = 'Tracker exported as CSV.';
+});
+
+/* ---------- Watchlist ---------- */
+function watch(){ return store('itys-watch', []); }
+function drawWatch(){
+  const list = watch();
+  if(!list.length){ $('watchList').innerHTML = '<div class="muted" style="margin-top:10px">Your watchlist is empty.</div>'; return; }
+  $('watchList').innerHTML = list.map(x => {
+    const r = (x.mc && x.nowMc!=null) ? x.nowMc / x.mc : null;
+    return `<div class="item"><div class="ih"><div><span class="sym">$${esc(x.sym)}</span> <span class="muted">${esc(x.name)} · ${esc(chainName(x.chain))}</span></div><div class="mult ${multCls(r)}">${r!=null?mult(r):'n/a'}</div></div>
+      <div class="flow"><span>Added at <b>${usd(x.mc)}</b></span><span>Now <b>${x.missing?'no data':usd(x.nowMc)}</b></span></div>
+      <div class="mono muted">${esc(x.ca)}</div>
+      <div class="actions"><button type="button" class="sm" data-open="${esc(x.ca)}">Look up</button><button type="button" class="alt sm danger" data-unwatch="${esc(x.ca)}">Remove</button></div></div>`;
+  }).join('');
+}
+$('watchList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.open){ showTab('lookup'); $('ca').value = b.dataset.open; run(b.dataset.open); }
+  if(b.dataset.unwatch){ put('itys-watch', watch().filter(x=>!sameAddr(x.ca,b.dataset.unwatch))); drawWatch(); drawCounts(); drawSaveButtons(); }
+});
+$('refreshWatch').addEventListener('click', async () => {
+  const list = watch(); if(!list.length){ $('watchMsg').textContent = 'Nothing to refresh.'; return; }
+  $('refreshWatch').disabled = true; $('watchMsg').textContent = 'Refreshing prices...';
+  try{
+    const cur = await currentMcaps(list);
+    for(const x of list){ const c = cur.get(keyOf(x.ca)); if(!c || c.mc==null){ x.missing = true; continue; } x.missing=false; x.nowMc = c.mc; x.nowPrice = c.price; x.checkedAt = Date.now(); }
+    put('itys-watch', list); $('watchMsg').textContent = `Updated ${when(Date.now())}.`;
+  }catch(e){ $('watchMsg').textContent = 'Could not refresh: '+(e.message||e); }
+  finally{ $('refreshWatch').disabled = false; drawWatch(); }
+});
+
+/* ---------- Tabs, plan display, upgrade ---------- */
+let tab = 'lookup';
+function lockCard(title, text){
+  return `<div class="card"><div class="lockbox" style="max-width:none"><div class="t">🔒 ${esc(title)}</div><div class="small">${esc(text)}</div><div class="actions" style="justify-content:center"><button type="button" class="gold sm" data-pricing>See Pro for $7.99/month</button></div></div></div>`;
+}
+function drawPlan(){
+  const pro = isPro(), prev = isPreviewPro();
+  const pill = $('planPill');
+  pill.textContent = pro ? 'Beta' : 'Beta closed';
+  pill.className = 'pill' + (pro ? ' pro' : '');
+  $('previewBar').classList.toggle('hidden', !prev);
+  
+  // deeper dive lock
+  $('deepCards').classList.toggle('blur', !pro);
+  $('deepLock').classList.toggle('hidden', pro);
+  // tracker / watch locks
+  $('trackerLock').innerHTML = pro ? '' : lockCard('The "I told you so" tracker is a Pro feature', 'Save each callout with its market cap, refresh later to see the multiple, and generate a follow-up post that shows your track record.');
+  $('trackerBody').classList.toggle('hidden', !pro);
+  $('watchLock').innerHTML = pro ? '' : lockCard('The watchlist is a Pro feature', 'Keep an eye on tokens you have not called yet and refresh their market caps.');
+  $('watchBody').classList.toggle('hidden', !pro);
+  drawQuota(); drawShareLock(); drawStyles(); drawSaveButtons(); drawHistory(); drawTracker(); drawWatch(); drawCounts();
+  if(!pro && (style==='deep' || style==='standard')){} 
+  if(last) refreshCallout();
+}
+function drawCounts(){
+  const t = tracker().length, w = watch().length, h = history().length;
+  $('tcnt').textContent = t ? `(${t})` : '';
+  $('wcnt').textContent = w ? `(${w})` : '';
+  $('hcnt').textContent = h ? `(${h})` : '';
+}
+function showTab(name){
+  tab = name;
+  for(const s of ['lookup','tracker','watch','history','pricing']) $('tab-'+s).classList.toggle('hidden', s!==name);
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab===name));
+  if(name==='history') drawHistory();
+  if(name==='tracker') drawTracker();
+  if(name==='watch') drawWatch();
+  window.scrollTo({top:0});
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(b) showTab(b.dataset.tab); });
+$('planPill').addEventListener('click', () => showTab('pricing'));
+document.addEventListener('click', e => { const a = e.target.closest('[data-pricing]'); if(a){ e.preventDefault(); showTab('pricing'); } });
+
+$('subscribe').addEventListener('click', () => {
+  if(CHECKOUT_URL){ window.location.href = CHECKOUT_URL; return; }
+  $('checkoutMsg').innerHTML = '<span style="color:var(--amber)">Checkout coming soon.</span> Subscriptions are not set up yet, so nothing was charged and Pro was not unlocked.';
+});
+function setPreview(on){ put('itys-pro-preview', !!on); drawPlan(); }
+window.__fmBetaApply = function(on){ window.__fmBetaEligible = !!on; drawPlan(); };
+
+
+
+async function copyFrom(taId, btn){
+  const ta = $(taId);
+  try{ await navigator.clipboard.writeText(ta.value); }catch(e){ ta.select(); document.execCommand('copy'); }
+  const old = btn.textContent; btn.textContent='Copied'; setTimeout(()=> btn.textContent = old, 1200);
+}
+$('itsCopy').addEventListener('click', e => copyFrom('itsPost', e.currentTarget));
+function recentList(){ try{return JSON.parse(localStorage.getItem('itys-recent')||'[]');}catch(e){return [];} }
+function saveRecent(d){
+  const list = recentList().filter(x=>x.ca!==d.tokenAddr);
+  list.unshift({ca:d.tokenAddr, sym:d.token.symbol});
+  localStorage.setItem('itys-recent', JSON.stringify(list.slice(0,8)));
+  drawRecent();
+}
+function drawRecent(){
+  $('recent').innerHTML = recentList().map(x=>`<button type="button" class="alt" data-ca="${esc(x.ca)}">$${esc(x.sym)}</button>`).join('');
+}
+
+
+async function run(raw){
+  const ca = extractCA(raw);
+  if(!ca){ $('status').className='err'; $('status').textContent='Paste a Solana or EVM contract address.'; return; }
+  $('limitCard').classList.add('hidden');
+  if(limitReached(ca)){
+    $('status').textContent='';
+    $('limitCard').classList.remove('hidden');
+    drawQuota();
+    return;
+  }
+  $('go').disabled = true;
+  $('status').className=''; $('status').textContent='Looking up '+ca+'...';
+  try{
+    const d = await lookup(ca);
+    last = d;
+    noteUsage(d.tokenAddr);
+    $('saveMsg').textContent=''; $('styleMsg').textContent='';
+    render(d);
+    saveRecent(d);
+    saveHistory(d);
+    drawQuota(); drawCounts();
+    $('status').textContent='';
+  }catch(e){
+    $('status').className='err'; $('status').textContent = e.message || 'Lookup failed.';
+  }finally{ $('go').disabled = false; }
+}
+
+$('f').addEventListener('submit', e => { e.preventDefault(); run($('ca').value); });
+$('paste').addEventListener('click', async () => { try{ const t = await navigator.clipboard.readText(); $('ca').value = t; run(t);}catch(e){ $('ca').focus(); } });
+$('deep').addEventListener('change', () => { style = $('deep').checked ? 'deep' : 'standard'; refreshCallout(); });
+$('copy').addEventListener('click', e => copyFrom('callout', e.currentTarget));
+$('recent').addEventListener('click', e => { const b = e.target.closest('button'); if(b){ $('ca').value = b.dataset.ca; run(b.dataset.ca); } });
+drawRecent();
+drawPlan();
+
+const q = new URLSearchParams(location.search).get('ca'); if(q){ $('ca').value = q; run(q); }
+</script>
+
+<div id="betaClosed" style="display:none;max-width:720px;margin:40px auto;padding:20px;border:1px solid #2a2a2c;border-radius:14px;background:#121214;color:#f4f4f1;font:15px/1.5 sans-serif">
+  <h1 style="font-size:28px">I Told You So beta is closed</h1>
+  <p id="betaClosedWhy">Checking the Fight Music $FM holder requirement…</p>
+  <p><a href="../#signin" style="color:#d6d4cc">Go to Sign in</a> · <a href="../#ityso" style="color:#d6d4cc">Use the free I told you so tool</a></p>
+</div>
+<script src="../fm-gate.js"></script>
+<script>
+(async function () {
+  const closed = document.getElementById('betaClosed');
+  const main = document.querySelector('main');
+  function showClosed(why) {
+    window.__fmBetaEligible = false;
+    if (window.__fmBetaApply) window.__fmBetaApply(false);
+    if (main) main.style.display = 'none';
+    if (closed) { closed.style.display = 'block'; document.getElementById('betaClosedWhy').textContent = why; }
+  }
+  function showOpen() {
+    window.__fmBetaEligible = true;
+    if (window.__fmBetaApply) window.__fmBetaApply(true);
+    if (main) main.style.display = '';
+    if (closed) closed.style.display = 'none';
+  }
+  showClosed('Checking the Fight Music $FM holder requirement…');
+  try {
+    const gate = await SkrillaGate.evaluate();
+    if (gate.eligible) showOpen();
+    else showClosed(gate.reason || 'The beta stays closed.');
+  } catch (e) {
+    showClosed('The holder check failed. The beta stays closed.');
+  }
+})();
+</script>
+</body>
+</html>

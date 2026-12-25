@@ -35,7 +35,7 @@
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copyText(b.dataset.copy); });
 
   /* ---------- routing ---------- */
-  const VIEWS = ["desk", "markets", "memes", "news", "dca", "scan", "scrub", "fight", "ityso", "links"];
+  const VIEWS = ["desk", "markets", "memes", "news", "dca", "scan", "scrub", "fight", "ityso", "signin", "beta", "links"];
   const loaded = {};
   function parseHash() {
     const h = location.hash.replace(/^#/, "");
@@ -58,6 +58,8 @@
     if (view === "news" && !loaded.news) { loaded.news = 1; loadNews(); }
     if (view === "dca" && !loaded.dca) { loaded.dca = 1; initDca(); }
     if (view === "scrub" && !loaded.new) { loaded.new = 1; loadNewTokens(); }
+    if (view === "signin") renderSignin();
+    if (view === "beta") refreshHolder();
     if (view === "scan" && ca) { $("scanInput").value = ca; runScan(ca); }
     if (view === "scrub" && ca) { $("scrubInput").value = ca; runScrub(ca); }
     if (view !== "fight" && view !== "ityso") window.scrollTo(0, 0);
@@ -482,8 +484,370 @@
   document.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => { const t = parseToken($("quickCA").value); if (t) location.hash = "#" + b.dataset.quick + "?ca=" + t.id; }));
   document.querySelectorAll("[data-fill]").forEach((b) => b.addEventListener("click", () => { $("quickCA").value = b.dataset.fill; }));
 
+
+  /* ---------- sign in: public Solana address only, saved in this browser ---------- */
+  const SIGN_KEY = "skrillacoin.signin.v1";
+  const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  function b58decode(s) {
+    let bytes = [0];
+    for (const ch of s) {
+      const v = B58.indexOf(ch);
+      if (v < 0) return null;
+      let carry = v;
+      for (let i = 0; i < bytes.length; i++) { carry += bytes[i] * 58; bytes[i] = carry & 255; carry >>= 8; }
+      while (carry) { bytes.push(carry & 255); carry >>= 8; }
+    }
+    let zeros = 0;
+    for (const ch of s) { if (ch === "1") zeros++; else break; }
+    return new Uint8Array(zeros + bytes.filter((b, i) => !(i === bytes.length - 1 && b === 0 && bytes.length === 1)).length ? zeros + (bytes.length === 1 && bytes[0] === 0 ? 0 : bytes.length) : zeros);
+  }
+  function b58len(s) {
+    const d = b58decode(s);
+    return d ? d.length : -1;
+  }
+  function isPublicKey(s) { return SOL_RE.test(s) && b58len(s) === 32; }
+
+  function loadSignin() {
+    try {
+      const raw = localStorage.getItem(SIGN_KEY);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      if (o && typeof o.address === "string" && isPublicKey(o.address)) return { address: o.address, via: o.via === "wallet" ? "wallet" : "paste", wallet: typeof o.wallet === "string" ? o.wallet.slice(0, 40) : "" };
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function saveSignin(rec) {
+    try { localStorage.setItem(SIGN_KEY, JSON.stringify(rec)); } catch (e) { /* private mode */ }
+  }
+  function clearSignin() {
+    try { localStorage.removeItem(SIGN_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function looksLikeSecret(raw) {
+    const t = String(raw || "").trim();
+    const words = t.split(/\s+/).filter(Boolean);
+    if (words.length >= 8) return "phrase";
+    if (/^\[\s*\d+(\s*,\s*\d+){20,}\s*\]$/.test(t)) return "key";
+    const compact = t.replace(/\s+/g, "");
+    if (/^[1-9A-HJ-NP-Za-km-z]{64,}$/.test(compact) && b58len(compact) >= 64) return "key";
+    if (/^(0x)?[0-9a-fA-F]{64,}$/.test(compact)) return "key";
+    return "";
+  }
+
+  function parsePublicAddress(raw) {
+    let t = String(raw || "").trim();
+    if (!t) return { error: "Paste a public Solana wallet address or a Pump.fun profile link." };
+    const secret = looksLikeSecret(t);
+    if (secret === "phrase") return { error: "That looks like a recovery phrase. Do not paste it here. Use only a public wallet address." };
+    if (secret === "key") return { error: "That looks like a private key. Do not paste it here. Use only a public wallet address." };
+    try {
+      const u = new URL(t.includes("://") ? t : (t.startsWith("pump.fun/") || t.startsWith("www.pump.fun/") ? "https://" + t : t));
+      const host = u.hostname.replace(/^www\./, "");
+      if (host === "pump.fun" || host.endsWith(".pump.fun")) {
+        const parts = u.pathname.split("/").filter(Boolean).map((p) => { try { return decodeURIComponent(p); } catch (e) { return p; } });
+        const idx = parts.findIndex((p) => p === "profile");
+        const cand = idx >= 0 ? parts[idx + 1] : "";
+        if (cand && isPublicKey(cand)) return { address: cand, via: "paste" };
+        if (cand) return { error: "That Pump.fun profile link does not contain a public wallet address. Paste the profile link that ends in the wallet address, or paste the address itself." };
+        return { error: "That Pump.fun link is not a profile address. Paste a pump.fun/profile link or a public wallet address." };
+      }
+      if (host === "solscan.io") {
+        const parts = u.pathname.split("/").filter(Boolean);
+        const cand = parts[parts.length - 1] || "";
+        if (isPublicKey(cand)) return { address: cand, via: "paste" };
+      }
+    } catch (e) { /* not a url */ }
+    if (isPublicKey(t)) return { address: t, via: "paste" };
+    if (SOL_RE.test(t)) return { error: "That is not a valid Solana public address." };
+    return { error: "Could not read a public Solana address from that. Paste a public wallet address or a pump.fun/profile link." };
+  }
+
+  function injectedWallets() {
+    const found = [];
+    const seen = new Set();
+    const add = (name, provider) => {
+      if (!provider || typeof provider.connect !== "function" || seen.has(provider)) return;
+      seen.add(provider);
+      found.push({ name, provider });
+    };
+    const w = window;
+    if (w.phantom && w.phantom.solana) add("Phantom", w.phantom.solana);
+    if (w.solflare) add("Solflare", w.solflare);
+    if (w.backpack) add("Backpack", w.backpack);
+    if (w.solana) {
+      const n = w.solana.isPhantom ? "Phantom" : w.solana.isSolflare ? "Solflare" : w.solana.isBackpack ? "Backpack" : "Solana wallet";
+      add(n, w.solana);
+    }
+    return found;
+  }
+
+  function pubkeyOf(res, provider) {
+    const pk = (res && res.publicKey) || (provider && provider.publicKey);
+    if (!pk) return "";
+    const s = typeof pk === "string" ? pk : (typeof pk.toString === "function" ? pk.toString() : "");
+    return isPublicKey(s) ? s : "";
+  }
+
+  function walletLinks(addr) {
+    return '<div class="acts">' +
+      '<button type="button" class="alt smallbtn" data-copy="' + esc(addr) + '">Copy address</button>' +
+      '<a class="alt smallbtn" target="_blank" rel="noopener" href="https://solscan.io/account/' + esc(addr) + '">Solscan</a>' +
+      '<a class="alt smallbtn" target="_blank" rel="noopener" href="https://pump.fun/profile/' + esc(addr) + '">Pump.fun profile</a>' +
+      '<a class="alt smallbtn" href="#scrub?ca=' + esc(addr) + '">Scrub this wallet</a>' +
+      '<button type="button" class="alt smallbtn" id="signOutBtn">Sign out</button>' +
+      "</div>";
+  }
+
+  function renderHeaderSignin() {
+    const rec = loadSignin();
+    const btn = $("headerSignin");
+    if (!btn) return;
+    if (rec) {
+      btn.textContent = short(rec.address, 4, 4);
+      btn.classList.add("on");
+      btn.setAttribute("aria-label", "Signed in as " + rec.address + ". Open sign in");
+    } else {
+      btn.textContent = "Sign in";
+      btn.classList.remove("on");
+      btn.setAttribute("aria-label", "Sign in");
+    }
+    const tile = $("signinTile");
+    if (tile) tile.querySelector("span").textContent = rec ? "Signed in · " + short(rec.address, 4, 4) : "Connect your Pump.fun / Solana wallet";
+  }
+
+  function renderDeskWallet() {
+    const box = $("deskWallet");
+    if (!box) return;
+    const rec = loadSignin();
+    if (!rec) {
+      box.innerHTML = '<div class="who"><b>Sign in to get your Pump wallet on this desk</b><span class="muted small">Connect a Solana wallet or paste a public address. Saved in this browser only.</span></div><a class="signinbtn" href="#signin">Sign in</a>';
+      return;
+    }
+    box.innerHTML = '<div class="who"><b>Signed in on this desk</b><span class="addr">' + esc(rec.address) + '</span><span class="muted small">Public address saved in this browser. Not a Pump.fun account login.</span></div><div class="acts"><a class="alt smallbtn" href="#signin">View sign in</a><button type="button" class="alt smallbtn" data-signout>Sign out</button></div>';
+  }
+
+  function renderSignin() {
+    const out = $("signinOut");
+    const choices = $("signinChoices");
+    if (!out) return;
+    const rec = loadSignin();
+    if (rec) {
+      const how = rec.via === "wallet" ? "Connected with " + (rec.wallet || "a Solana wallet") : "Pasted public address";
+      out.innerHTML = '<p class="kicker">Signed in</p><h2>Your wallet on this desk</h2><p class="addrbig">' + esc(rec.address) + '</p><p class="muted small">' + esc(how) + '. This is a public-address connection saved in this browser. It does not log into Pump.fun\'s own account. The I Told You So beta stays closed unless this is a connected wallet that signs a message and currently holds more than $5 of Fight Music $FM.</p>' + walletLinks(rec.address);
+      if (choices) choices.hidden = true;
+    } else {
+      out.innerHTML = '<p class="kicker">Not signed in</p><h2>No wallet on this desk yet</h2><p class="muted small">Connect an injected Solana wallet such as Phantom or Solflare, or paste a public address below. Only the public address is kept, and only in this browser.</p>';
+      if (choices) choices.hidden = false;
+      renderWalletButtons();
+    }
+    renderHeaderSignin();
+    renderDeskWallet();
+  }
+
+  function renderWalletButtons() {
+    const box = $("walletBtns");
+    const note = $("walletDetect");
+    if (!box) return;
+    const list = injectedWallets();
+    if (!list.length) {
+      box.innerHTML = "";
+      if (note) note.textContent = "No Solana wallet extension was found in this browser. Paste a public address or a Pump.fun profile link below.";
+      return;
+    }
+    if (note) note.textContent = "Found in this browser. Connecting shares only the public address.";
+    box.innerHTML = list.map((w, i) => '<button type="button" data-wallet="' + i + '">Connect ' + esc(w.name) + "</button>").join("");
+    box.querySelectorAll("[data-wallet]").forEach((b) => b.addEventListener("click", () => connectWallet(list[Number(b.dataset.wallet)])));
+  }
+
+  async function connectWallet(entry) {
+    const msg = $("walletMsg");
+    if (msg) { msg.textContent = "Waiting for " + entry.name + "…"; msg.classList.remove("errmsg"); }
+    try {
+      const res = await entry.provider.connect();
+      const addr = pubkeyOf(res, entry.provider);
+      if (!addr) throw new Error("no public address");
+      saveSignin({ address: addr, via: "wallet", wallet: entry.name });
+      connectedProviders[addr] = entry;
+      try { SkrillaGate.clearProof(); } catch (e) {}
+      if (msg) msg.textContent = "";
+      renderSignin();
+      refreshHolder();
+      toast("Signed in");
+    } catch (e) {
+      if (msg) { msg.textContent = "Wallet connection was cancelled or did not return a public address. You can paste a public address instead."; msg.classList.add("errmsg"); }
+    }
+  }
+
+  function signOut() {
+    const rec = loadSignin();
+    clearSignin();
+    if (rec && rec.via === "wallet") {
+      injectedWallets().forEach((w) => { try { if (typeof w.provider.disconnect === "function") w.provider.disconnect(); } catch (e) { /* ignore */ } });
+    }
+    const paste = $("pasteInput");
+    if (paste) paste.value = "";
+    try { SkrillaGate.clearProof(); } catch (e) {}
+    renderSignin();
+    refreshHolder();
+    toast("Signed out");
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#signOutBtn, [data-signout]")) signOut();
+  });
+  const pasteForm = $("pasteForm");
+  if (pasteForm) pasteForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg = $("pasteMsg");
+    const parsed = parsePublicAddress($("pasteInput").value);
+    if (parsed.error) {
+      if (msg) { msg.textContent = parsed.error; msg.classList.add("errmsg"); }
+      return;
+    }
+    saveSignin({ address: parsed.address, via: "paste", wallet: "" });
+    try { SkrillaGate.clearProof(); } catch (e) {}
+    $("pasteInput").value = "";
+    if (msg) { msg.textContent = ""; msg.classList.remove("errmsg"); }
+    renderSignin();
+    refreshHolder();
+    toast("Signed in");
+  });
+  window.addEventListener("storage", (e) => { if (e.key === SIGN_KEY) renderSignin(); });
+  renderSignin();
+
+
+  /* ---------- $FM holder check for the I Told You So beta ---------- */
+  let holderSeq = 0;
+  let lastGate = null;
+  const connectedProviders = {};
+
+  function fmtAmt(n) {
+    if (n == null || !Number.isFinite(Number(n))) return "—";
+    return Number(n).toLocaleString("en-US", { maximumFractionDigits: 6 });
+  }
+  function fmtUsd(n) {
+    if (n == null || !Number.isFinite(Number(n))) return "—";
+    return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  }
+  function fmtPx(n) {
+    if (n == null || !Number.isFinite(Number(n))) return "missing";
+    return Number(n).toPrecision(6);
+  }
+
+  function holderHtml(gate) {
+    if (!gate || !gate.signedIn) return '<p class="muted small">Sign in to check a wallet.</p>';
+    const h = gate.holder || {};
+    const proven = gate.proven ? "Yes, the connected wallet signed the message." : (gate.via === "paste" ? "No. A pasted address does not prove ownership." : "No. The wallet has not signed the message.");
+    const beta = gate.eligible ? "Open" : "Closed";
+    let signBtn = "";
+    if (gate.via === "wallet" && !gate.proven) {
+      signBtn = '<div class="acts"><button type="button" id="proveBtn">Sign message to prove this wallet</button></div><p class="fine" id="proveMsg" role="status">The signature is not a transaction and does not move funds.</p>';
+    }
+    return '<div class="metrics">' +
+      '<div class="metric"><small>Wallet</small><strong class="mono">' + esc(gate.address) + '</strong></div>' +
+      '<div class="metric"><small>$FM balance</small><strong>' + esc(h.balanceError ? "unavailable" : fmtAmt(h.amount)) + '</strong></div>' +
+      '<div class="metric"><small>$FM price in TA</small><strong>' + esc(fmtPx(h.fmInTa)) + '</strong></div>' +
+      '<div class="metric"><small>TA price in USD</small><strong>' + esc(h.taUsd == null ? "missing" : "$" + fmtPx(h.taUsd)) + '</strong></div>' +
+      '<div class="metric"><small>Current $FM value</small><strong>' + esc(h.usd == null ? "not valued" : fmtUsd(h.usd)) + '</strong></div>' +
+      '<div class="metric"><small>Ownership proven</small><strong>' + esc(gate.proven ? "Yes" : "No") + '</strong></div>' +
+      '<div class="metric"><small>Beta</small><strong>' + beta + '</strong></div>' +
+      '</div>' +
+      '<p class="small" style="margin-top:12px">' + esc(proven) + '</p>' +
+      '<p class="small ' + (gate.eligible ? "up" : "") + '">' + esc(gate.reason) + '</p>' +
+      '<p class="fine">USD value = $FM amount × $FM price in TA × TA price in USD. Eligible only when that current value is more than $5. If either price is missing, the wallet is not treated as eligible. This browser check is not a secure paywall.</p>' +
+      signBtn +
+      '<div class="acts"><a class="alt smallbtn" href="#beta">Open the beta</a><button type="button" class="alt smallbtn" id="recheckBtn">Check again</button></div>';
+  }
+
+  function renderBeta(gate) {
+    const box = $("betaGate");
+    const wrap = $("betaFrameWrap");
+    const frame = $("betaFrame");
+    if (!box) return;
+    if (!gate) { box.textContent = "Checking holder status…"; if (wrap) wrap.hidden = true; return; }
+    box.innerHTML = holderHtml(gate);
+    if (gate.eligible) {
+      if (wrap) wrap.hidden = false;
+      if (frame && frame.dataset.loaded !== "1") { frame.src = "ityso-beta/index.html"; frame.dataset.loaded = "1"; }
+    } else {
+      if (wrap) wrap.hidden = true;
+      if (frame) { frame.src = "about:blank"; frame.dataset.loaded = ""; }
+    }
+  }
+
+  async function refreshHolder() {
+    const seq = ++holderSeq;
+    const out = $("holderOut");
+    if (out) out.textContent = "Checking the current $FM holding…";
+    if ($("betaGate") && parseHash().view === "beta") $("betaGate").textContent = "Checking holder status…";
+    let gate;
+    try {
+      gate = window.SkrillaGate ? await SkrillaGate.evaluate() : { signedIn: false, eligible: false, reason: "Holder check failed to load." };
+    } catch (e) {
+      gate = { signedIn: !!loadSignin(), eligible: false, reason: "The holder check failed. The beta stays closed.", holder: {} };
+    }
+    if (seq !== holderSeq) return;
+    lastGate = gate;
+    if (out) out.innerHTML = holderHtml(gate);
+    renderBeta(gate);
+    const note = $("paidNoteText");
+    if (note) {
+      note.textContent = gate.eligible
+        ? "The beta is open for this signed wallet. The free callout tool below stays open to everyone. No payment is taken."
+        : "The free callout tool below stays open to everyone. The beta is for a connected wallet that signs a message and currently holds more than $5 of Fight Music $FM. No payment is taken.";
+    }
+  }
+
+  function providerFor(rec) {
+    if (!rec) return null;
+    if (connectedProviders[rec.address]) return connectedProviders[rec.address];
+    const list = injectedWallets();
+    const named = list.find((w) => w.name === rec.wallet);
+    return (named || list[0] || null);
+  }
+
+  async function proveWallet() {
+    const rec = loadSignin();
+    const msg = $("proveMsg");
+    if (!rec || rec.via !== "wallet") return;
+    const entry = providerFor(rec);
+    if (!entry || typeof entry.provider.signMessage !== "function") {
+      if (msg) { msg.textContent = "This wallet cannot sign a message here. The beta stays closed."; msg.classList.add("errmsg"); }
+      return;
+    }
+    const live = pubkeyOf(null, entry.provider);
+    if (live && live !== rec.address) {
+      if (msg) { msg.textContent = "The connected wallet does not match the signed-in address. The beta stays closed."; msg.classList.add("errmsg"); }
+      return;
+    }
+    try {
+      if (msg) { msg.textContent = "Waiting for the wallet to sign…"; msg.classList.remove("errmsg"); }
+      const text = SkrillaGate.proofMessage(rec.address);
+      const encoded = new TextEncoder().encode(text);
+      let signed;
+      try { signed = await entry.provider.signMessage(encoded, "utf8"); }
+      catch (e) { signed = await entry.provider.signMessage(encoded); }
+      const bytes = SkrillaGate.signatureBytes(signed);
+      if (!bytes) throw new Error("no signature");
+      const ok = await SkrillaGate.verifySignature(rec.address, text, bytes);
+      if (!ok) throw new Error("bad signature");
+      SkrillaGate.saveProof({ address: rec.address, message: text, signature: SkrillaGate.b64(bytes) });
+      toast("Wallet signature verified");
+      refreshHolder();
+    } catch (e) {
+      const again = $("proveMsg");
+      if (again) { again.textContent = "The message was not signed, or the signature did not match this wallet. The beta stays closed."; again.classList.add("errmsg"); }
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#proveBtn")) proveWallet();
+    if (e.target.closest("#recheckBtn")) refreshHolder();
+  });
+
   /* ---------- boot ---------- */
   route();
+  refreshHolder();
   loadMarkets();
   loadMemes();
   loadNews();

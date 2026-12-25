@@ -120,3 +120,27 @@ h2.sub{font-size:26px;margin-top:30px}
   .view.embed iframe{height:calc(100dvh - 210px);min-height:560px}
   .chartbox iframe{height:340px}
 }
+
+.signinbtn{flex:0 0 auto;display:inline-block;background:var(--accent);color:#09090b;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.signinbtn.on{background:var(--raised);color:var(--fg);border:1px solid var(--border);font-family:"IBM Plex Mono",monospace;font-weight:500}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.walletstrip{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.walletstrip .who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.walletstrip .who b{font-size:16px}
+.walletstrip .addr{font-family:"IBM Plex Mono",monospace;font-size:13px;overflow-wrap:anywhere}
+.walletbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.signpanel .addrbig{font-family:"IBM Plex Mono",monospace;font-size:clamp(15px,2.4vw,20px);overflow-wrap:anywhere;margin-top:6px}
+.signsub{font-size:22px;margin-top:26px}
+.signlist{padding-left:18px}
+.signlist li{margin:6px 0}
+.signlist b{color:var(--fg);font-weight:600}
+.errmsg{color:var(--down)}
+@media (max-width:760px){
+  .signinbtn{margin-left:auto}
+  .bar{flex-wrap:wrap}
+}
+.betaframe{margin-top:14px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#0b0c0d}
+.betaframe iframe{display:block;width:100%;border:0;height:calc(100dvh - 180px);min-height:640px;background:#0b0c0d}
+#holderOut .mono, .metric strong.mono{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:500}
+
+.metric strong{overflow-wrap:anywhere}
